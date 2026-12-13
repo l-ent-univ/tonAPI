@@ -343,11 +343,16 @@ pub(super) fn login_criteria(login: &GwtResponse) -> Result<Vec<Criterion>, Prob
 pub(super) fn integer_list(reply: &GwtResponse) -> Result<Vec<u32>, Problem> {
     let bad = || upstream(PROVIDER, "liste des ressources ADE illisible");
     let list = reply.index("java.util.ArrayList/").ok_or_else(bad)?;
-    let integer = reply.index("java.lang.Integer/").ok_or_else(bad)?;
     let ints = &reply.ints;
     let start = ints.iter().position(|&v| v == list).ok_or_else(bad)?;
     let n = ints.get(start + 1).copied().ok_or_else(bad)?;
     let n = usize::try_from(n).map_err(|_| bad())?;
+    // Liste vide : ADE ne trouve aucune ressource, et sa réponse ne nomme alors pas le type des
+    // entiers [vu, Aix-Marseille, ADE 6.16, 13/12/2026].
+    if n == 0 {
+        return Ok(Vec::new());
+    }
+    let integer = reply.index("java.lang.Integer/").ok_or_else(bad)?;
     // Taille annoncée par ADE : refusée si la réponse ne peut pas la contenir (une allocation
     // impossible arrêterait tout le processus).
     if n > ints.len() / 2 {
@@ -501,6 +506,13 @@ mod tests {
         )
         .unwrap();
         assert!(integer_list(&bad).is_err());
+    }
+
+    #[test]
+    fn aucune_ressource_liste_vide_sans_type_d_entier() {
+        let reply =
+            GwtResponse::parse(r#"//OK[0,1,["java.util.ArrayList/4159755760"],0,7]"#).unwrap();
+        assert_eq!(integer_list(&reply).unwrap(), Vec::<u32>::new());
     }
 
     #[test]

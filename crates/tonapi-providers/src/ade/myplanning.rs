@@ -12,7 +12,9 @@
 //!
 //! Les « policies » GWT (une signature par service) changent à chaque version d'ADE : elles sont
 //! lues dans le JavaScript public de la permutation (`<permutation>.cache.html`), jamais figées.
-//! [vu] Paul-Valéry, ADE 6.15, 27/10/2026.
+//! [vu] Paul-Valéry, ADE 6.15, 27/10/2026. Aix-Marseille, ADE 6.16, 13/12/2026 : mêmes appels et
+//! mêmes méthodes, mais le compte essayé n'avait aucune ressource (liste vide, `service_absent`) :
+//! aucun emploi du temps lu.
 //!
 //! Groupes : `ConfigurationServiceProxy.searchDataById` donne l'arbre des dossiers qui mènent aux
 //! ressources de l'étudiant (numéros seulement) ; `DirectPlanningServiceProxy.getChildren` ouvre
