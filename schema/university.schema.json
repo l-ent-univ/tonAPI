@@ -972,6 +972,32 @@
         },
         {
           "additionalProperties": false,
+          "description": "ESUP-Portillon, la page d'accueil d'ENT d'Aix-Marseille Université (projet ESUP) : une\npage React et son service. `login` de ce service passe par le CAS et rend un jeton, que\n`get-menus-applications-user` reçoit en `Authorization: Bearer` : le nom, l'adresse et les\napplications de l'étudiant, rangées par menu.",
+          "properties": {
+            "api-url": {
+              "description": "Racine du service de la page, propre à chaque déploiement\n(ex. `https://ent.exemple.fr/ent-backend/ent/`).",
+              "format": "uri",
+              "type": "string"
+            },
+            "base-url": {
+              "description": "Racine de la page (ex. `https://ent.exemple.fr/`).",
+              "format": "uri",
+              "type": "string"
+            },
+            "kind": {
+              "const": "esup-portillon",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "base-url",
+            "api-url"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
           "description": "Pas de portail exploitable.",
           "properties": {
             "kind": {

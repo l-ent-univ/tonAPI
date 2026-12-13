@@ -1,9 +1,8 @@
 # Fournisseurs
 
 Un fournisseur traduit un logiciel universitaire (ADE, ScoDoc, Moodle…) vers les modèles communs
-de tonAPI. Seize fournisseurs distants sont branchés dans le dispatch, plus `demo`. Un essai réel
+de tonAPI. Dix-sept fournisseurs distants sont branchés dans le dispatch, plus `demo`. Un essai réel
 ne vaut que pour l'établissement où il a eu lieu, même si le logiciel est le même ailleurs.
-`mon-dossier-web` est branché mais n'a jamais été essayé par tonAPI avec un vrai compte.
 
 État lu dans `crates/tonapi-providers/src/lib.rs` et `sso.rs` [code]. Les essais réels cités ci-dessous
 sont des rappels [vu, dates indiquées] ; la matrice par établissement est dans
@@ -63,7 +62,7 @@ une analyse tolérante et un test, pas par un nouveau fournisseur.
 | Fournisseur | Parcours | Essai réel | Limites |
 |---|---|---|---|
 | `ade-ical-link` | page authentifiée qui contient le lien `direct_cal.jsp` (prose à Montpellier), puis flux iCal | Université de Montpellier (compte de l'IUT de Béziers), 27/10/2026 [vu] | `/v1/timetable/groups` et `resources` répondent `not_implemented` : le flux ne contient que les séances de l'étudiant |
-| `ade-myplanning` | appels GWT-RPC de MyPlanning pour les ressources de l'étudiant, puis `anonymous_cal.jsp` | Paul-Valéry, 27/10/2026, groupes compris [vu] | types GWT d'ADE 6.x ; groupes limités à ceux de l'étudiant ; `resources` répond `not_implemented` |
+| `ade-myplanning` | appels GWT-RPC de MyPlanning pour les ressources de l'étudiant, puis `anonymous_cal.jsp` | Paul-Valéry, 27/10/2026, groupes compris [vu] ; Aix-Marseille (ADE 6.16), 13/12/2026 : mêmes appels acceptés, mais aucune ressource pour le compte essayé (`service_absent`), aucun emploi du temps lu | types GWT d'ADE 6.x ; groupes limités à ceux de l'étudiant ; `resources` répond `not_implemented` |
 | `ade-portal-rest` | API REST du portail ADE (`sso/accessToken`, `ssologin`, projets) ; ressources demandées (`resources`), sinon la sélection personnelle, sinon celles qu'ADE attribue, toutes dans une requête ; `color` et `activityId` de chaque séance ; arbre des ressources (`resourcestree`) : groupes, enseignants et salles, en arbre (`/v1/timetable/tree`) ou en liste avec recherche (`/v1/timetable/resources`) | IUT de Lannion, 15/11/2026, groupes compris [vu] ; Université de Rennes, 25/11/2026 : ressources demandées, `color` et `activityId` [vu] ; IUT de Lannion, 27/11/2026 : arbre (9 298 nœuds de groupes, 8 313 d'enseignants, 2 436 de salles), recherche, emploi du temps d'une salle, d'un enseignant et des deux à la fois, `not_found` pour une ressource inconnue [vu] | format d'une sélection personnelle non vide [inconnu] ; l'arbre (3 Mo) est gardé une demi-heure en mémoire par portail, projet et profil ADE : deux comptes du même profil sont supposés lire le même arbre [déduit] ; la matière d'une séance et l'identifiant de ses participants ne sont pas rendus |
 
 ### Emploi du temps (autres logiciels)
@@ -89,7 +88,7 @@ une analyse tolérante et un test, pas par un nouveau fournisseur.
 
 | Fournisseur | Parcours | Essai réel | Limites |
 |---|---|---|---|
-| `moodle-ajax` | entrée CAS (`authCAS=CAS`) ou Shibboleth, `sesskey` de la page, `lib/ajax/service.php` | Paul-Valéry, 27/10/2026 [vu] ; Université de Rennes par Shibboleth, 15/11/2026 et 25/11/2026, devoirs rendus compris le 25/11 [vu] | devoirs rendus déduits des événements à venir sans `action` (`core_calendar_get_calendar_upcoming_view`, dans le même lot que les « à faire ») : une déduction, vue à Rennes seulement |
+| `moodle-ajax` | entrée CAS (`authCAS=CAS`) ou Shibboleth, `sesskey` de la page, `lib/ajax/service.php` | Paul-Valéry, 27/10/2026 [vu] ; Aix-Marseille, 13/12/2026 : 24 échéances [vu] ; Université de Rennes par Shibboleth, 15/11/2026 et 25/11/2026, devoirs rendus compris le 25/11 [vu] | devoirs rendus déduits des événements à venir sans `action` (`core_calendar_get_calendar_upcoming_view`, dans le même lot que les « à faire ») : une déduction, vue à Rennes seulement |
 | `moodle-webservice` | `login/token.php` avec le mot de passe local, puis web service REST | IUT de Béziers (Moodle BUT), 27/10/2026 [vu] | seulement `sign-in = local-password` : pas de jeton par le CAS (`not_implemented`) |
 
 ### Mail
@@ -122,6 +121,7 @@ dans la configuration), d'où son `not_implemented` derrière SAML.
 | `uportal4-prolongation` | `layout.jsp` (JSONP) | aucun : faux serveurs seulement ; l'ENT de Montpellier a changé depuis la recherche | |
 | `drupal` | pages d'un portail Drupal derrière le CAS : classe `user-logged-in` du `<body>`, nom sur `user`, outils sur la page de `[portal.catalogue]` | aucun : porté du code de Tafac pour Rennes 2 (`server/portalSession.js`), faux serveurs seulement [code] | ni identifiant ni e-mail dans le profil ; champ du nom, vue et chemin des outils propres au site, donnés par la configuration |
 | `isorbonne` | page d'accueil d'iSorbonne (`secure/index.xhtml`) : lien de déconnexion pour le nom, tuiles pour les applications | aucun : porté du code de Tafac pour la Sorbonne Nouvelle, faux serveurs seulement [code] | ni identifiant ni e-mail dans le profil ; portail propre à une université |
+| `esup-portillon` | service de la page ESUP-Portillon : `login?callback=…` passe par le CAS et rend un jeton en JSONP, puis `get-menus-applications-user` avec `Authorization: Bearer` ; jeton gardé dans la session | Aix-Marseille, 13/12/2026 : connexion, profil (nom, prénom, adresse, identifiant), 50 applications en 6 menus [vu] | pas d'icône (classes Font Awesome) ; `favorite` est le favori proposé par le portail, pas le choix de l'étudiant ; dates d'ouverture d'une application non lues [inconnu] ; un jeton refusé répond 403 ou 500 : un nouvel essai avec un jeton neuf dans les deux cas |
 
 Le profil peut être complété par l'application de scolarité
 (`record = { kind = "etudiants-api", … }`) : numéro étudiant et formation, vus à Paul-Valéry le
@@ -133,7 +133,7 @@ Le profil peut être complété par l'application de scolarité
 |---|---|---|---|
 | `etudiants-api` | `api/etudiants/attestations`, fichier en PDF ; `certificate-url` ajouté comme lien | Paul-Valéry, 27/10/2026 : certificat en lien, aucune attestation [vu] | téléchargement d'une attestation jamais essayé |
 | `ardemat` | ticket CAS demandé pour l'application sans le consommer, `api/etudiants/<ticket>`, `api/attestations/download` | IUT de Béziers, 28/10/2026 : liste 200 sans attestation [vu] | téléchargement d'un vrai PDF jamais essayé |
-| `mon-dossier-web` | ESUP MonDossierWeb (Vaadin 8) derrière le CAS : page d'accueil, ouverture de l'interface, clic sur « Inscriptions », puis le PDF de chaque certificat de scolarité (`APP/connector/…`) | aucun par tonAPI ; parcours porté du serveur de tafac, qui le fait à Rennes [code] | certificats de scolarité seulement ; une interface rouverte à chaque lecture ; deux lectures simultanées avec la même session se gênent ; libellé « Inscriptions » et thème `valo-ul` non configurables ; Mon Dossier Web de Montpellier (Vaadin 7) jamais essayé |
+| `mon-dossier-web` | ESUP MonDossierWeb (Vaadin 7 ou 8) derrière le CAS : page d'accueil, ouverture de l'interface, clic sur « Inscriptions », puis le PDF de chaque certificat de scolarité (`APP/connector/…`) | Aix-Marseille (Vaadin 7.7.11), 13/12/2026 : un certificat listé et téléchargé (PDF) [vu] ; parcours porté du serveur de tafac, qui le fait à Rennes [code] | certificats de scolarité seulement : les notes (« Notes & résultats ») et le calendrier des épreuves de l'application ne sont pas lus ; une interface rouverte à chaque lecture ; deux lectures simultanées avec la même session se gênent ; libellé « Inscriptions » et thème `valo-ul` non configurables ; Rennes (Vaadin 8) et Montpellier jamais essayés |
 
 ### Démonstration
 

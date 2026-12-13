@@ -15,7 +15,7 @@ mêmes routes, au même format JSON, quels que soient l'université et ses logic
   `/v1/homework`, `/v1/mail/inbox`, `/v1/apps`, `/v1/documents`, `/v1/me`, et `/v1/overview`
   pour tout à la fois. Toutes décrites en OpenAPI.
 - **Les logiciels des universités derrière** : ADE (portail REST, myplanning, lien iCal), TEMPO,
-  ScoDoc, Moodle, Zimbra, BlueMind, uPortal, Drupal, iSorbonne, MonDossierWeb… Chacun est un
+  ScoDoc, Moodle, Zimbra, BlueMind, uPortal, Drupal, iSorbonne, ESUP-Portillon, MonDossierWeb… Chacun est un
   fournisseur ; une université choisit les siens dans son fichier TOML de
   [`universities/`](universities/).
 - **Des erreurs nettes** : `application/problem+json`, avec des codes stables (session expirée,
@@ -24,7 +24,7 @@ mêmes routes, au même format JSON, quels que soient l'université et ses logic
 [Tafac](https://tafac.fr) s'appuie sur tonAPI. Les universités prises en charge sont
 [plus bas](#universités-prises-en-charge-au-27112026).
 
-## Universités prises en charge (au 27/11/2026)
+## Universités prises en charge (au 13/12/2026)
 
 « Vu » : données réelles reçues avec un vrai compte étudiant de l'établissement, à cette date.
 Le détail, service par service, est dans [docs/reference/couverture.md](docs/reference/couverture.md).
@@ -37,6 +37,7 @@ Le détail, service par service, est dans [docs/reference/couverture.md](docs/re
 | Université de Montpellier, IUT de Béziers | beta | profil, emploi du temps ADE (iCal), notes et absences ScoDoc, devoirs Moodle, mail Zimbra, applications (27/10) ; documents : réponse vide | — |
 | Université de Montpellier, faculté, IUT de Sète et de Nîmes | beta, prévue | — | profil, emploi du temps, devoirs, mail, applications, documents |
 | Université Paul-Valéry Montpellier 3 | beta | profil, emploi du temps ADE MyPlanning, devoirs Moodle, mail BlueMind, applications (27/10) ; notes, examens, documents : réponses vides | — |
+| Aix-Marseille Université | beta | profil et applications de l'ENT (ESUP-Portillon), devoirs Moodle, certificat de scolarité (13/12) | emploi du temps ADE MyPlanning : aucune ressource pour le compte essayé ; notes, examens et mail par simple lien |
 | Université Sorbonne Nouvelle | prévue | — | profil et applications du portail, devoirs Moodle, documents ; emploi du temps par simple lien |
 | Démonstration (`demo`) | active | tous les services, données fictives | — |
 

@@ -21,7 +21,7 @@ propriétaire.
 | Domaine | Présent | Limite à garder en tête |
 |---|---|---|
 | Configuration | types TOML, héritage université → composante, validation, schémas, modèles | une configuration valide ne prouve pas un accès réel ([../guide/configuration.md](../guide/configuration.md)) |
-| Établissements | `demo`, `umontpellier` (4 composantes), `univ-montp3`, `univ-rennes` (2 composantes), `univ-rennes-2`, `univ-sorbonne-nouvelle` | réels marqués `beta` ou `planned` ([../reference/couverture.md](../reference/couverture.md)) ; Rennes 2 et la Sorbonne Nouvelle sont `planned`, écrites d'après le code de Tafac ; Rennes 2 a été essayée le 27/11/2026, la Sorbonne Nouvelle jamais |
+| Établissements | `demo`, `umontpellier` (4 composantes), `univ-amu`, `univ-montp3`, `univ-rennes` (2 composantes), `univ-rennes-2`, `univ-sorbonne-nouvelle` | réels marqués `beta` ou `planned` ([../reference/couverture.md](../reference/couverture.md)) ; Rennes 2 et la Sorbonne Nouvelle sont `planned`, écrites d'après le code de Tafac ; Rennes 2 a été essayée le 27/11/2026, la Sorbonne Nouvelle jamais |
 | API | routes `/v1`, appel groupé, OpenAPI ([../guide/api.md](../guide/api.md)) | une route peut répondre `not_implemented` |
 | Session et SSO | jeton chiffré, CAS (`apereo`, `esup-otp-gateway`, `phpcas`), second facteur esup-otp (passerelle de Montpellier ; étape du webflow d'Apereo CAS à Rennes, code envoyé par SMS ou par mail), comptes de service | à Rennes, seul le code envoyé par mail a été essayé en réel (26/11/2026) ; notification, application et SMS non essayés |
 | Exploitation | clés obligatoires hors dev, répartiteurs de confiance, `/readyz` et arrêt en trois temps, journal JSON par requête, `/metrics` interne, Dockerfile et `compose.yaml` ([../exploitation/serveur.md](../exploitation/serveur.md), [../exploitation/docker.md](../exploitation/docker.md)) | image jamais construite hors CI ; limites non partagées entre instances ; accords des DSI et RGPD ([../exploitation/production.md](../exploitation/production.md)) |
@@ -29,8 +29,8 @@ propriétaire.
 Fournisseurs branchés dans `crates/tonapi-providers/src/lib.rs` et testés contre de faux serveurs :
 `ade-ical-link`, `ade-myplanning`, `ade-portal-rest`, `tempo`, `scodoc-gateway`, `etudiants-api`,
 `moodle-ajax`, `moodle-webservice`, `zimbra-rest`, `bluemind`, `ardemat`, `mon-dossier-web`,
-`portal` (uPortal 4 et 5) et, pour les autres portails, `tiles-portal`, `drupal` et `isorbonne`,
-plus `demo`. `tempo` et `drupal`, portés du code de Tafac, ont répondu à Rennes 2 le 27/11/2026
+`portal` (uPortal 4 et 5) et, pour les autres portails, `tiles-portal`, `drupal`, `isorbonne` et
+`esup-portillon` (Aix-Marseille, [vu] 13/12/2026), plus `demo`. `tempo` et `drupal`, portés du code de Tafac, ont répondu à Rennes 2 le 27/11/2026
 [vu] ; `isorbonne` (Sorbonne Nouvelle) n'a jamais répondu qu'à de faux serveurs. Catalogue et limites :
 [../reference/fournisseurs.md](../reference/fournisseurs.md).
 
@@ -43,8 +43,9 @@ salle [vu, 27/11/2026]. Les autres fournisseurs d'emploi du temps répondent `no
 
 [code] `mon-dossier-web` sert les certificats de scolarité d'ESUP MonDossierWeb (liste par
 `/v1/documents`, PDF par `/v1/documents/{id}`) : le parcours Vaadin est porté du serveur de tafac,
-qui le fait à Rennes ; tonAPI ne l'a jamais essayé avec un vrai compte. De même pour la photo de
-l'étudiant que garde la passerelle ScoDoc : `student_picture` (`crates/tonapi-providers/src/lib.rs`),
+qui le fait à Rennes ; tonAPI l'a essayé à Aix-Marseille le 13/12/2026 (un certificat listé et
+téléchargé [vu]), jamais à Rennes. La photo de l'étudiant que garde la passerelle ScoDoc, elle,
+n'a jamais été essayée avec un vrai compte : `student_picture` (`crates/tonapi-providers/src/lib.rs`),
 pour un client qui appelle les fournisseurs comme bibliothèque, sans route `/v1`.
 
 ## Essais réels

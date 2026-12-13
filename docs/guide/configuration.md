@@ -79,6 +79,7 @@ allowed-hosts = ["exemple.fr", "renater.fr"]
 | `tiles-portal` | portail à tuiles avec client CAS intégré (logiciel non identifié, vu à Montpellier en octobre 2026) | applications, profil, signaux de composante |
 | `drupal` | portail Drupal derrière le CAS, sans API (lu dans le code de Tafac pour Rennes 2, jamais essayé) | applications, profil (nom seulement) |
 | `isorbonne` | iSorbonne, portail JSF de la Sorbonne Nouvelle (lu dans le code de Tafac, jamais essayé) | applications, profil (nom seulement) |
+| `esup-portillon` | ESUP-Portillon, la page d'accueil d'ENT d'Aix-Marseille (projet ESUP) ; `api-url` : racine de son service, propre au déploiement | applications, profil |
 | `none` | pas de portail exploitable | rien |
 
 Tous prennent `base-url`. `apps` ou `profile` avec `provider = "portal"` exigent un `[portal]`.

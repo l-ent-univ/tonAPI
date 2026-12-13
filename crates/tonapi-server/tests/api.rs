@@ -231,6 +231,7 @@ async fn universites_et_composantes() {
         [
             "demo",
             "umontpellier",
+            "univ-amu",
             "univ-montp3",
             "univ-rennes",
             "univ-rennes-2",

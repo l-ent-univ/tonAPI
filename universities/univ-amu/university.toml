@@ -1,0 +1,65 @@
+#:schema ../../schema/university.schema.json
+# Aix-Marseille Université. Sources : docs/rapports/univ-amu.md (observations du 13/12/2026).
+
+id = "univ-amu"
+name = "Aix-Marseille Université"
+short-name = "AMU"
+status = "beta"
+
+[links]
+website = "https://www.univ-amu.fr/"
+
+# [vu] formulaire Apereo CAS (`execution`, `username`, `password`), sans passerelle /pre-otp/.
+# Aucun second facteur demandé au compte essayé ; l'université en propose un (`mfa.univ-amu.fr`),
+# logiciel [inconnu].
+[sso]
+kind = "cas"
+base-url = "https://ident.univ-amu.fr/cas/"
+
+# [vu] ESUP-Portillon 2.5.14 : `login` du service passe par le CAS et rend un jeton,
+# `get-menus-applications-user` donne le nom, l'adresse et les applications par menu.
+[portal]
+kind = "esup-portillon"
+base-url = "https://ent.univ-amu.fr/"
+api-url = "https://ent.univ-amu.fr/ent-amu-backend/ent/"
+
+# [vu] ADE 6.16 MyPlanning (GWT) derrière le CAS, mêmes appels qu'ADE 6.15. Projet 8 :
+# « Planning Université 2026_2027 » (le projet 1 n'existe pas), à changer chaque année.
+# Aucun emploi du temps lu : le compte essayé (enseignement à distance) n'a aucune ressource.
+[services.timetable]
+provider = "ade-myplanning"
+base-url = "https://agenda-web-consult.univ-amu.fr/"
+project-id = 8
+
+# MonDossierWeb a les notes (« Notes & résultats ») et le calendrier des épreuves, que tonAPI ne
+# lit pas encore : liens vers ses deux pages, ceux du portail.
+[services.grades]
+provider = "link"
+url = "https://ent.univ-amu.fr/mdw/#!notesView"
+
+[services.exams]
+provider = "link"
+url = "https://ent.univ-amu.fr/mdw/#!calendrierView"
+
+# [vu] Moodle « AMeTICE » : entrée `login/index.php?authCAS=CAS`, retour sur /my/ avec `sesskey`,
+# 24 échéances lues par tonAPI.
+[services.homework]
+provider = "moodle-ajax"
+base-url = "https://ametice.univ-amu.fr/"
+
+# Messagerie Microsoft 365 (`etu.univ-amu.fr`), connexion par `adfs.univ-amu.fr` : aucun
+# fournisseur, lien seulement.
+[services.mail]
+provider = "link"
+url = "https://outlook.office.com/owa/?realm=etu.univ-amu.fr&path=/mail"
+
+[services.apps]
+provider = "portal"
+
+[services.profile]
+provider = "portal"
+
+# [vu] MonDossierWeb (Vaadin 7.7.11) : certificat de scolarité listé et téléchargé par tonAPI.
+[services.documents]
+provider = "mon-dossier-web"
+base-url = "https://ent.univ-amu.fr/mdw/"

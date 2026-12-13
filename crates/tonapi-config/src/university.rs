@@ -200,6 +200,19 @@ pub enum PortalConfig {
         #[serde(rename = "base-url")]
         base_url: Url,
     },
+    /// ESUP-Portillon, la page d'accueil d'ENT d'Aix-Marseille Université (projet ESUP) : une
+    /// page React et son service. `login` de ce service passe par le CAS et rend un jeton, que
+    /// `get-menus-applications-user` reçoit en `Authorization: Bearer` : le nom, l'adresse et les
+    /// applications de l'étudiant, rangées par menu.
+    EsupPortillon {
+        /// Racine de la page (ex. `https://ent.exemple.fr/`).
+        #[serde(rename = "base-url")]
+        base_url: Url,
+        /// Racine du service de la page, propre à chaque déploiement
+        /// (ex. `https://ent.exemple.fr/ent-backend/ent/`).
+        #[serde(rename = "api-url")]
+        api_url: Url,
+    },
     /// Pas de portail exploitable.
     #[default]
     None,

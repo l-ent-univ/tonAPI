@@ -1,15 +1,17 @@
 # Couverture par établissement
 
-Quatre établissements ont été essayés avec un vrai compte étudiant : l'IUT de Béziers (Université
+Cinq établissements ont été essayés avec un vrai compte étudiant : l'IUT de Béziers (Université
 de Montpellier) les 27 et 28/10/2026, l'Université Paul-Valéry Montpellier 3 le 27/10/2026,
-l'IUT de Lannion (Université de Rennes) le 15/11/2026 et Rennes 2 le 27/11/2026. La composante
+l'IUT de Lannion (Université de Rennes) le 15/11/2026, Rennes 2 le 27/11/2026 et Aix-Marseille
+Université le 13/12/2026. La composante
 `autres` de Rennes et les autres composantes de Montpellier n'ont jamais été essayées. La
 Sorbonne Nouvelle non plus : sa configuration et son fournisseur viennent du code de Tafac, sans
 aucun compte.
 Chaque case indique le fournisseur configuré et la preuve disponible.
 
 Configuration lue dans `universities/` [code]. Essais détaillés pour Paul-Valéry dans
-[../rapports/univ-montp3.md](../rapports/univ-montp3.md).
+[../rapports/univ-montp3.md](../rapports/univ-montp3.md), pour Aix-Marseille dans
+[../rapports/univ-amu.md](../rapports/univ-amu.md).
 
 ## Légende
 
@@ -31,6 +33,7 @@ Configuration lue dans `universities/` [code]. Essais détaillés pour Paul-Val�
 | `umontpellier/iut-beziers` | beta | tiles-portal, vu 27/10 | ade-ical-link, vu 27/10 | scodoc-gateway (CAS propre), vu 27/10 | scodoc-gateway, vu 27/10 | absent | moodle-webservice, vu 27/10 | zimbra-rest, vu 27/10 | tiles-portal, vu 27/10 | ardemat, vide 28/10 |
 | `umontpellier/iut-montpellier-sete` | planned | tiles-portal, non essayé | ade-ical-link, non essayé | lien | absent | absent | moodle-ajax, non essayé | zimbra-rest, non essayé | tiles-portal, non essayé | ardemat, non essayé |
 | `umontpellier/iut-nimes` | planned | tiles-portal, non essayé | ade-ical-link, non essayé | lien | absent | absent | moodle-ajax, non essayé | zimbra-rest, non essayé | tiles-portal, non essayé | ardemat, non essayé |
+| `univ-amu` | beta | esup-portillon, vu 13/12 : nom, prénom, adresse, identifiant | ade-myplanning, 13/12 : appels acceptés, aucune ressource pour le compte (`service_absent`), aucun emploi du temps lu | lien | absent | lien | moodle-ajax (CAS), vu 13/12 : 24 échéances | lien | esup-portillon, vu 13/12 : 50 applications en 6 menus | mon-dossier-web, vu 13/12 : un certificat listé et téléchargé |
 | `univ-montp3` | beta | uportal5 + etudiants-api, vu 27/10 | ade-myplanning, vu 27/10 | etudiants-api, vide 27/10 | absent | etudiants-api, vide 27/10 | moodle-ajax, vu 27/10 | bluemind, vu 27/10 | uportal5, vu 27/10 | etudiants-api, vide 27/10 |
 | `univ-rennes` (`autres`, défaut) | beta | uportal5, non essayé | ade-portal-rest, non essayé | absent | absent | absent | moodle-ajax (Shibboleth), non essayé | zimbra-rest, 501 attendu | uportal5, non essayé | mon-dossier-web, non essayé |
 | `univ-rennes/iut-lannion` | beta | uportal5, [vu] 15/11/2026 | ade-portal-rest, [vu] 15/11/2026 : 15 séances, comme sur le portail ; 6 928 groupes listés ; [vu] 27/11/2026 : arbre des ressources (groupes, enseignants, salles), recherche, emploi du temps d'une salle et d'un enseignant | scodoc-gateway (CAS de l'université), [vu] 15/11/2026 : 1 semestre ; [vu] 25/11/2026 : 3 semestres listés, autre semestre, répartition, relevé PDF | scodoc-gateway, [vu] 15/11/2026 : réponse vide | absent | moodle-ajax (Shibboleth), [vu] 15/11/2026 | zimbra-rest, [vu] 15/11/2026 : 501 | uportal5, [vu] 15/11/2026 ; [vu] 26/11/2026 : 31 applications, 5 favoris, l'adresse de chaque tuile lue dans son fragment (lecture corrigée ce jour-là) | mon-dossier-web, non essayé : parcours porté du serveur de tafac [code] |
@@ -81,6 +84,14 @@ de chacune, que tonAPI sert par `/v1/timetable/tree`, `/v1/timetable/resources` 
 Les deux ADE de campus n'ont pas d'API REST [vu, sans compte]. Détail et ce qui reste à
 confirmer : [../recherche/rennes-2.md](../recherche/rennes-2.md). Le statut `planned` de la
 configuration n'a pas été changé.
+
+**Aix-Marseille Université** [vu, 13/12/2026, [rapport](../rapports/univ-amu.md)] : connexion CAS
+Apereo sans second facteur ; profil et applications par le service d'ESUP-Portillon ; devoirs
+Moodle (« AMeTICE ») ; certificat de scolarité par MonDossierWeb (Vaadin 7.7.11), premier essai
+réel de `mon-dossier-web`. L'emploi du temps n'a pas été lu : ADE 6.16 accepte les appels de
+`ade-myplanning` (projet 8), mais ne trouve aucune ressource pour le compte essayé, inscrit en
+enseignement à distance. Il reste à l'essayer avec le compte d'un étudiant qui a des cours dans
+ADE. Notes et calendrier des épreuves (MonDossierWeb) et messagerie (Microsoft 365) : liens.
 
 **Sorbonne Nouvelle** : aucune requête n'a été envoyée à cette université. Le fournisseur
 `isorbonne` est porté du code de Tafac et essayé contre de faux serveurs seulement [code]

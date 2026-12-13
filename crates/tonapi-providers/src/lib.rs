@@ -11,6 +11,7 @@ mod cache;
 mod common;
 mod demo;
 mod drupal;
+mod esup_portillon;
 mod etudiants_api;
 mod html;
 mod isorbonne;
@@ -317,6 +318,9 @@ pub async fn profile(ctx: &mut Context<'_>) -> Result<Fetched<Profile>, Problem>
                 PortalConfig::Drupal { .. } => (drupal::fetch_profile(ctx).await?, "drupal"),
                 PortalConfig::Isorbonne { .. } => {
                     (isorbonne::fetch_profile(ctx).await?, "isorbonne")
+                }
+                PortalConfig::EsupPortillon { .. } => {
+                    (esup_portillon::fetch_profile(ctx).await?, "esup-portillon")
                 }
                 _ => (uportal::fetch_profile(ctx).await?, "portal"),
             };
@@ -802,6 +806,10 @@ pub async fn apps(ctx: &mut Context<'_>) -> Result<Fetched<Vec<App>>, Problem> {
             PortalConfig::Isorbonne { .. } => {
                 Ok(fetched(isorbonne::fetch_apps(ctx).await?, "isorbonne"))
             }
+            PortalConfig::EsupPortillon { .. } => Ok(fetched(
+                esup_portillon::fetch_apps(ctx).await?,
+                "esup-portillon",
+            )),
             _ => Ok(fetched(uportal::fetch_apps(ctx).await?, "portal")),
         },
         Some(AppsService::None) | None => Err(absent(&services, ServiceKind::Apps)),

@@ -66,6 +66,7 @@ fn portal(ctx: &Context<'_>) -> Result<Portal, Problem> {
         PortalConfig::TilesPortal { .. }
         | PortalConfig::Drupal { .. }
         | PortalConfig::Isorbonne { .. }
+        | PortalConfig::EsupPortillon { .. }
         | PortalConfig::None => {
             return Err(Problem::new(ErrorCode::ServiceAbsent)
                 .detail("aucun portail n'est déclaré pour cette université"));
