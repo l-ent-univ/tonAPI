@@ -29,6 +29,9 @@ name-field = "field-nomprenom"
 path = "tous-outils"
 view = "outils"
 item-path = "/outil/"
+# La page n'écrit plus l'attribut `about` de chaque outil (13/12/2026) : un outil se reconnaît à
+# sa classe, son identifiant vient de son nom.
+item-class = "outil"
 
 # [vu] 27/11/2026. TEMPO : emploi du temps personnel (`api/events`), arbre des salles (`rooms`)
 # et emploi du temps d'une salle (`api/room/`), session ouverte par `auth` et le CAS.

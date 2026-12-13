@@ -230,6 +230,11 @@ pub struct DrupalCatalogue {
     /// Début du chemin Drupal d'un outil, lu dans son attribut `about` (ex. `/outil/`). Ce qui
     /// suit est l'identifiant de l'outil.
     pub item_path: String,
+    /// Classe du bloc d'un outil (ex. `outil`), pour un portail qui n'écrit pas l'attribut
+    /// `about` : l'identifiant de l'outil est alors tiré de son nom. Sans elle, seuls les blocs
+    /// qui ont `about` sont des outils.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item_class: Option<String>,
 }
 
 /// Réglages TLS.

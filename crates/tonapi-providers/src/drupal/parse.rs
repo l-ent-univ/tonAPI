@@ -7,6 +7,7 @@ use tonapi_core::{App, Problem, Profile};
 use url::Url;
 
 use super::PROVIDER;
+use crate::common::fold;
 use crate::html::{inner, tags, text};
 use crate::net::upstream;
 
@@ -67,6 +68,11 @@ fn field_text(html: &str, field: &str) -> Option<String> {
 /// lien, description dans son `title`) ; un second, facultatif, mène à sa documentation et n'est
 /// pas repris. Les liens relatifs partent de la racine de l'hôte du portail.
 ///
+/// Un portail peut ne pas écrire `about` (Rennes 2 l'a retiré de sa page) : avec `item-class`,
+/// un `<div class="… <item-class> …">` sans `about` est aussi un outil, et son identifiant est
+/// tiré de son nom ([`slug`]), comme Drupal en tire le chemin : « Partage / mails » donne
+/// `partage-mails`. Deux outils de même nom et d'adresses différentes : le second prend `-2`.
+///
 /// Un outil rangé dans deux rubriques n'est rendu qu'une fois, dans la première. Une page sans
 /// le bloc de la vue, ou dont aucun outil n'est lisible, n'est plus celle attendue.
 pub(crate) fn parse_catalogue(
@@ -101,11 +107,20 @@ pub(crate) fn parse_catalogue(
             continue;
         };
 
+        // Chaque outil et son identifiant : celui de `about`, ou `None` pour un bloc reconnu à
+        // sa classe, dont l'identifiant viendra du nom.
         let items: Vec<_> = tags(section, "div")
             .into_iter()
-            .filter_map(|div| Some((div, item_id(&div.attr("about")?, &catalogue.item_path)?)))
+            .filter_map(|div| match div.attr("about") {
+                Some(about) => Some((div, Some(item_id(&about, &catalogue.item_path)?))),
+                None => catalogue
+                    .item_class
+                    .as_deref()
+                    .is_some_and(|class| div.has_class(class))
+                    .then_some((div, None)),
+            })
             .collect();
-        for (at, (div, id)) in items.iter().enumerate() {
+        for (at, (div, about_id)) in items.iter().enumerate() {
             listed += 1;
             let end = items
                 .get(at + 1)
@@ -119,11 +134,20 @@ pub(crate) fn parse_catalogue(
             if apps.len() >= MAX_APPS {
                 return Ok(apps);
             }
-            if apps.iter().any(|app| app.id == *id) {
-                continue;
-            }
+            let id = match about_id {
+                Some(id) => {
+                    if apps.iter().any(|app| app.id == *id) {
+                        continue;
+                    }
+                    id.clone()
+                }
+                None => match named_id(&apps, &name, url.as_str()) {
+                    Some(id) => id,
+                    None => continue,
+                },
+            };
             apps.push(App {
-                id: id.clone(),
+                id,
                 title: name,
                 description,
                 url: url.into(),
@@ -156,6 +180,39 @@ fn view_block<'a>(html: &'a str, view: &str) -> Option<&'a str> {
 }
 
 /// Identifiant d'un outil : ce qui suit `item_path` dans son attribut `about`.
+/// Identifiant d'un outil sans `about` : son nom en [`slug`]. `None` pour un nom sans lettre ni
+/// chiffre, et pour l'outil déjà rendu (même nom, même adresse : rangé dans deux rubriques). Un
+/// autre outil de même nom prend le premier suffixe libre (`-2`, `-3`…).
+fn named_id(apps: &[App], name: &str, url: &str) -> Option<String> {
+    let base = slug(name);
+    if base.is_empty() {
+        return None;
+    }
+    let mut id = base.clone();
+    for n in 2..=MAX_APPS + 1 {
+        match apps.iter().find(|app| app.id == id) {
+            None => return Some(id),
+            Some(same) if same.url == url => return None,
+            Some(_) => id = format!("{base}-{n}"),
+        }
+    }
+    None
+}
+
+/// Nom en minuscules sans accent, ce qui n'est ni lettre ni chiffre réduit à un tiret entre
+/// deux mots : « Mes disques "M" » donne `mes-disques-m`.
+fn slug(name: &str) -> String {
+    let mut out = String::new();
+    for c in fold(name).chars() {
+        if c.is_alphanumeric() {
+            out.push(c);
+        } else if !out.is_empty() && !out.ends_with('-') {
+            out.push('-');
+        }
+    }
+    out.trim_end_matches('-').to_owned()
+}
+
 fn item_id(about: &str, item_path: &str) -> Option<String> {
     let head = about.get(..item_path.len())?;
     let id = about.get(item_path.len()..)?;
@@ -199,6 +256,15 @@ mod tests {
             path: "tous-outils".to_owned(),
             view: "outils".to_owned(),
             item_path: "/outil/".to_owned(),
+            item_class: None,
+        }
+    }
+
+    /// Le même catalogue, pour un portail qui n'écrit pas `about`.
+    fn outils_par_classe() -> DrupalCatalogue {
+        DrupalCatalogue {
+            item_class: Some("outil".to_owned()),
+            ..outils()
         }
     }
 
@@ -353,6 +419,7 @@ mod tests {
             path: "services".to_owned(),
             view: "services".to_owned(),
             item_path: "/service/".to_owned(),
+            item_class: None,
         };
         let apps = parse_catalogue(html, &catalogue, &portal()).unwrap();
         let read: Vec<_> = apps
@@ -362,5 +429,68 @@ mod tests {
         assert_eq!(read, [("a", Some("Un")), ("c", Some("Deux"))]);
         // `title` égal au nom : pas de description.
         assert_eq!(apps.first().unwrap().description, None);
+    }
+
+    #[test]
+    fn outils_sans_about_reconnus_a_leur_classe() {
+        let html = include_str!("../../tests/fixtures/drupal/catalogue_sans_about.html");
+        // Sans `item-class`, aucun bloc n'est un outil : la page n'en liste aucun.
+        assert!(
+            parse_catalogue(html, &outils(), &portal())
+                .unwrap()
+                .is_empty()
+        );
+
+        let apps = parse_catalogue(html, &outils_par_classe(), &portal()).unwrap();
+        let read: Vec<_> = apps
+            .iter()
+            .map(|app| (app.id.as_str(), app.title.as_str(), app.category.as_deref()))
+            .collect();
+        // L'identifiant vient du nom ; le lien de documentation n'est pas un outil ; l'outil
+        // rangé dans deux rubriques n'est rendu qu'une fois ; deux outils de même nom et
+        // d'adresses différentes gardent chacun le sien ; « Pas un lien » est écarté.
+        assert_eq!(
+            read,
+            [
+                ("planning", "PLANNING", Some("Bureau")),
+                ("partage-mails", "Partage / mails", Some("Bureau")),
+                ("imprimer", "Imprimer", Some("Bureau")),
+                ("imprimer-2", "Imprimer", Some("Bureau")),
+                ("mes-disques-m", "Mes disques \"M\"", Some("Ressources")),
+            ]
+        );
+        let planning = apps.first().unwrap();
+        assert_eq!(planning.url, "https://planning.exemple.test/");
+        assert_eq!(planning.description.as_deref(), Some("Emplois du temps"));
+    }
+
+    #[test]
+    fn about_et_classe_sur_la_meme_page() {
+        // Un bloc qui a `about` garde son identifiant ; un `about` d'un autre chemin n'est pas
+        // un outil, même avec la classe ; un bloc sans la classe non plus.
+        let html = r#"<div class="view-id-outils"><h3>Un</h3>
+            <div about="/outil/a" class="outil"><a href="/a">Alpha</a></div>
+            <div class="outil autre"><a href="/b">Bêta — Été</a></div>
+            <div about="/page/c" class="outil"><a href="/c">Gamma</a></div>
+            <div class="outillage"><a href="/d">Delta</a></div>
+            <div class="outil"><a href="/e">— ! —</a></div></div>"#;
+        let apps = parse_catalogue(html, &outils_par_classe(), &portal()).unwrap();
+        let read: Vec<_> = apps.iter().map(|app| app.id.as_str()).collect();
+        assert_eq!(read, ["a", "beta-ete"]);
+    }
+
+    #[test]
+    fn nom_en_identifiant() {
+        assert_eq!(slug("TEMPO"), "tempo");
+        assert_eq!(slug("  Partage / mails "), "partage-mails");
+        assert_eq!(
+            slug("Orientation - Stages - Insertion"),
+            "orientation-stages-insertion"
+        );
+        assert_eq!(
+            slug("Crédit d'impression (PaperCut)"),
+            "credit-d-impression-papercut"
+        );
+        assert_eq!(slug("— ! —"), "");
     }
 }

@@ -221,6 +221,15 @@ impl<'a> Checker<'a> {
                 "début de chemin attendu, entre deux barres (ex. `/outil/`)",
             );
         }
+        if let Some(class) = &catalogue.item_class
+            && !name(class)
+        {
+            self.push(
+                Some("portal.catalogue.item-class"),
+                Some(class),
+                "nom de classe attendu (lettres, chiffres, `-`, `_`)",
+            );
+        }
     }
 
     fn portal_services(&mut self, services: &Services, portal: &PortalConfig) {

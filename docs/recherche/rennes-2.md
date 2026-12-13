@@ -63,6 +63,9 @@ de recherche) ; `[vu]` observé sur le service, à la date dite ; `[déduit]` in
   documentation [code] `portalSession.js` (`parseDrupalToolCatalogue`),
   `tests/portalSession.test.js`. 47 outils en 7 rubriques relevés le 27/10/2026 [code]
   `docs/univ-rennes-2/ent.md`.
+  Le 13/12/2026 la page n'écrit plus `about` : chaque outil est un
+  `<div class="outil group-toolbox clearfix">`, sans identifiant. tonAPI le reconnaît à sa
+  classe (`item-class`) et tire son identifiant de son nom.
 - Session perdue : Tafac retire les cookies du portail et rejoue l'entrée par la racine, avec le
   `TGC` [code] `entAuthApp.js` (`reestablishEntSession`).
 - Noms des cookies du portail : [inconnu] (non relevés par Tafac).

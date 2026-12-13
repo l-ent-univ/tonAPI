@@ -336,6 +336,13 @@
       "additionalProperties": false,
       "description": "Catalogue des outils d'un portail Drupal : une vue (module Views) qui range les outils par\nrubrique, un titre `<h3>` par rubrique.",
       "properties": {
+        "item-class": {
+          "description": "Classe du bloc d'un outil (ex. `outil`), pour un portail qui n'écrit pas l'attribut\n`about` : l'identifiant de l'outil est alors tiré de son nom. Sans elle, seuls les blocs\nqui ont `about` sont des outils.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "item-path": {
           "description": "Début du chemin Drupal d'un outil, lu dans son attribut `about` (ex. `/outil/`). Ce qui\nsuit est l'identifiant de l'outil.",
           "type": "string"

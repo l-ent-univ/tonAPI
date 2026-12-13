@@ -96,6 +96,7 @@ name-field = "field-nomprenom"   # champ « Prénom Nom » de la page `user` ; s
 path = "tous-outils"             # page du catalogue, relative à `base-url`
 view = "outils"                  # nom machine de la vue (classe `view-id-outils`)
 item-path = "/outil/"            # début du chemin d'un outil, dans son attribut `about`
+item-class = "outil"             # facultatif : classe d'un outil que la page écrit sans `about`
 ```
 
 ### `[services]`
@@ -224,8 +225,8 @@ choisir sa composante (`establishment` à la connexion, ou `PUT /v1/me/establish
 - chemins `tls.extra-ca` relatifs, sans `..`, lisibles et au format PEM ;
 - `[portal]` présent si `apps` ou `profile` utilisent `portal` ;
 - réglages d'un portail `drupal` : noms de champ et de vue sans autre caractère que lettres,
-  chiffres, `-` et `_` ; chemins sans `..`, relatif pour `catalogue.path`, entre deux barres pour
-  `catalogue.item-path` ;
+  chiffres, `-` et `_` (de même pour `catalogue.item-class`) ; chemins sans `..`, relatif pour
+  `catalogue.path`, entre deux barres pour `catalogue.item-path` ;
 - `kind = "demo"` réservé à l'université `demo` ;
 - une seule composante `default = true` ;
 - règle de rattachement avec exactement un motif non vide.
