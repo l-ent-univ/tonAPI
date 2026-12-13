@@ -1,8 +1,7 @@
 #:schema ../../schema/university.schema.json
 # Université Rennes 2 (à ne pas confondre avec `univ-rennes`, l'Université de Rennes).
-# Écrite d'après le code de Tafac, puis essayée avec un compte étudiant le 27/11/2026 : connexion,
-# profil, applications, emploi du temps et devoirs ont répondu. Le statut reste `planned`.
-# Sources et provenance de chaque valeur : docs/recherche/rennes-2.md.
+# Écrite d'après le code de Tafac. Sources et provenance de chaque valeur :
+# docs/recherche/rennes-2.md.
 
 id = "univ-rennes-2"
 name = "Université Rennes 2"

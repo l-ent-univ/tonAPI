@@ -1,18 +1,14 @@
-// Référence de la console : fournisseurs, essais réels et codes d'erreur.
+// Référence de la console : fournisseurs et codes d'erreur.
 // Tenue à la main à partir du code (`crates/tonapi-providers/src/`), des rapports (`docs/rapports/`) et
-// de `docs/agents/contexte.md`. À mettre à jour quand un fournisseur ou un essai change.
+// de `docs/agents/contexte.md`. À mettre à jour quand un fournisseur change.
 "use strict";
 
-// État d'essai d'un fournisseur : `reel` (essayé avec un compte réel), `faux` (faux serveurs
-// seulement), `partiel` (une partie essayée), `aucun` (pas de données distantes).
 window.TONAPI_FOURNISSEURS = [
   {
     id: "ade-ical-link",
     logiciel: "ADE (flux iCal) via prose",
     services: ["timetable", "timetable-groups"],
     ligne: ["CAS", "page prose", "navigation Vaadin", "lien direct_cal", "flux iCal"],
-    essai: "reel",
-    essais: ["Université de Montpellier, 27/10/2026"],
     comment:
       "Ouvre la page iCal de prose derrière le CAS. Si le lien n'est pas dans la page, rejoue la navigation Vaadin (« Groupes sélectionnés » puis « iCal »). Le flux est téléchargé sans cookie et le lien est gardé dans la session.",
     limites: [
@@ -27,8 +23,6 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "ADE MyPlanning (GWT)",
     services: ["timetable", "timetable-groups"],
     ligne: ["CAS", "myplanning.jsp", "signatures GWT", "login · projet · ressources", "anonymous_cal"],
-    essai: "reel",
-    essais: ["Université Paul-Valéry, 27/10/2026"],
     comment:
       "Rejoue les appels GWT-RPC de MyPlanning (connexion, projet, getResourceIds) pour obtenir les numéros de ressources de l'étudiant, puis lit le flux public anonymous_cal.jsp. Les groupes sont nommés en ouvrant, comme MyPlanning, les seuls dossiers de l'arbre qui mènent aux ressources (searchDataById puis getChildren). Les signatures GWT sont lues dans le code de la permutation, jamais figées.",
     limites: [
@@ -43,8 +37,6 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "Portail ADE (REST)",
     services: ["timetable", "timetable-groups"],
     ligne: ["CAS", "accessToken", "ssologin", "événements · arbre"],
-    essai: "reel",
-    essais: ["IUT de Lannion, 15/11/2026", "IUT de Lannion, 27/11/2026 (arbre, salles, enseignants)"],
     comment:
       "Ouvre le portail ADE derrière le CAS, obtient un jeton (accessToken, ssologin, refreshtoken), lit la sélection de groupes de l'étudiant, sinon les ressources qu'ADE lui attribue, puis leurs événements en une requête. L'arbre des ressources (resourcestree) donne les groupes, les enseignants et les salles : en arbre (/v1/timetable/tree) ou en liste avec recherche (/v1/timetable/resources). L'identifiant d'une ressource se passe à /v1/timetable?resources=.",
     limites: [
@@ -59,11 +51,9 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "Passerelle ScoDoc",
     services: ["grades", "absences"],
     ligne: ["CAS (université ou composante)", "doAuth.php", "data.php"],
-    essai: "reel",
-    essais: ["IUT de Béziers (CAS propre), 27/10/2026", "IUT de Lannion (CAS de l'université), 15/11/2026"],
     comment:
       "Lit dataPremièreConnexion de la passerelle. Avec un CAS propre à la composante, l'étudiant se connecte une fois au service ; seuls les cookies du service restent dans la session.",
-    limites: ["Semestre courant seulement.", "La variante par le CAS de l'université n'a pas été essayée en réel."],
+    limites: ["Semestre courant seulement."],
     config: 'provider = "scodoc-gateway"\nbase-url = "https://scodoc.exemple.fr/"\nsign-in = { kind = "university-cas" }',
     fichiers: ["crates/tonapi-providers/src/scodoc.rs", "docs/recherche/montpellier/scodoc.md"],
   },
@@ -72,12 +62,10 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "Application de scolarité (api/etudiants)",
     services: ["grades", "exams", "documents", "profile"],
     ligne: ["CAS", "application", "notes · calendrier · attestations"],
-    essai: "partiel",
-    essais: ["Université Paul-Valéry, 27/10/2026 : profil vérifié ; notes, épreuves et attestations vides sur le compte essayé"],
     comment:
       "Complète le profil du portail par le numéro étudiant et la formation, lit les notes par semestre, le calendrier des épreuves et les attestations (semestrielles, annuelles, de réussite), servies en PDF par GET /v1/documents/{id}. Les formats viennent du code client public de l'application.",
     limites: [
-      "Notes, épreuves et attestations jamais vues remplies : formats des dates et durées déduits.",
+      "Formats des dates et durées déduits du code client.",
       "Logiciel non identifié : le fournisseur porte le nom de son API.",
     ],
     config:
@@ -89,8 +77,6 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "Moodle (AJAX)",
     services: ["homework"],
     ligne: ["CAS ou Shibboleth", "/my/ + sesskey", "lib/ajax/service.php"],
-    essai: "reel",
-    essais: ["Université de Montpellier, 27/10/2026", "Université Paul-Valéry, 27/10/2026", "IUT de Lannion (Shibboleth), 15/11/2026", "Université de Rennes (Shibboleth, devoirs rendus), 25/11/2026"],
     comment:
       "Entre dans Moodle par le CAS ou Shibboleth, lit le sesskey de la page, puis appelle dans une même requête core_calendar_get_action_events_by_timesort (à faire) et core_calendar_get_calendar_upcoming_view (devoirs rendus). Un seul nouvel essai si Moodle signale une session perdue.",
     limites: ["Un devoir rendu est déduit d'un événement à venir sans action : une approximation, vue à Rennes seulement."],
@@ -102,8 +88,6 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "Moodle (web services)",
     services: ["homework"],
     ligne: ["connexion au service", "login/token.php", "webservice/rest/server.php"],
-    essai: "reel",
-    essais: ["IUT de Béziers, 27/10/2026"],
     comment:
       "L'étudiant se connecte une fois au service ; seul le jeton Moodle est gardé. Les appels passent par le web service REST, jeton dans le corps de la requête.",
     limites: ["Pas de jeton par le CAS : connexion locale uniquement."],
@@ -115,8 +99,6 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "Zimbra",
     services: ["mail"],
     ligne: ["CAS", "préauthentification", "SOAP Search"],
-    essai: "reel",
-    essais: ["Université de Montpellier, 27/10/2026"],
     comment:
       "Préauthentification par le CAS (cookie ZM_AUTH_TOKEN), puis SearchRequest et GetFolderRequest. Un seul nouvel essai si le cookie expire.",
     limites: ["Webmail derrière SAML (Rennes) : not_implemented."],
@@ -128,11 +110,9 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "ardemat (attestations de réussite, Spring Boot)",
     services: ["documents"],
     ligne: ["CAS", "ticket non consommé", "api/etudiants/{ticket}", "attestations/download"],
-    essai: "partiel",
-    essais: ["IUT de Béziers (Université de Montpellier), 28/10/2026 : liste 200, aucune attestation"],
     comment:
       "L'API valide elle-même un ticket CAS émis pour l'application : tonAPI demande ce ticket avec la session sans l'utiliser, lit le dossier, puis télécharge le PDF avec les jetons de l'attestation. Un ticket neuf par appel ; l'envoi par courriel n'est jamais appelé.",
-    limites: ["Aucune attestation réelle observée : ce que le téléchargement exige en plus des jetons est inconnu."],
+    limites: ["Ce que le téléchargement exige en plus des jetons est inconnu."],
     config: 'provider = "ardemat"\nbase-url = "https://app.exemple.fr/ardemat-api/"\nservice-url = "https://app.exemple.fr/ardemat/"',
     fichiers: ["crates/tonapi-providers/src/ardemat.rs", "docs/recherche/montpellier/notes/pistes-api.md"],
   },
@@ -141,8 +121,6 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "BlueMind",
     services: ["mail"],
     ligne: ["CAS", "session-infos.js", "API REST"],
-    essai: "reel",
-    essais: ["Université Paul-Valéry, 27/10/2026"],
     comment:
       "Ouvre le webmail par le CAS, lit la clé de session dans session-infos.js, puis interroge l'API REST (dossiers, identifiants triés, messages) avec X-BM-ApiKey.",
     limites: ["Boîte de réception seulement, 20 derniers messages."],
@@ -154,8 +132,6 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "Portail à tuiles (nouvel ENT de Montpellier)",
     services: ["apps", "profile"],
     ligne: ["CAS du portail", "api/cas-attributes", "api/tiles"],
-    essai: "reel",
-    essais: ["Université de Montpellier, 27/10/2026"],
     comment:
       "Entre par le client CAS du portail. Le profil et les signaux de composante viennent des attributs CAS, les applications des tuiles.",
     limites: ["Logiciel non identifié."],
@@ -167,11 +143,9 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "uPortal 4 (ProlongationENT) ou 5",
     services: ["apps", "profile"],
     ligne: ["CAS", "layout", "session.json · people / userinfo"],
-    essai: "partiel",
-    essais: ["Université Paul-Valéry (uPortal 5 sans userinfo), 27/10/2026"],
     comment:
       "Applications lues dans le layout du portail ; en uPortal 5, le vrai lien d'un portlet est lu dans son fragment (iframe), sinon la page du portail sert de lien. Profil par userinfo (uPortal 5) ou, à défaut, par session.json et people.",
-    limites: ["uPortal 4 ProlongationENT : faux serveurs seulement (l'ENT de Montpellier a changé).", "uPortal 5 de Rennes : jamais essayé."],
+    limites: ["uPortal 4 ProlongationENT : l'ENT de Montpellier a changé depuis."],
     config: '[portal]\nkind = "uportal5"\nbase-url = "https://ent.exemple.fr/uPortal/"',
     fichiers: ["crates/tonapi-providers/src/uportal.rs"],
   },
@@ -180,11 +154,9 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "Portail Drupal derrière le CAS (Rennes 2)",
     services: ["apps", "profile"],
     ligne: ["CAS", "page user", "page du catalogue"],
-    essai: "faux",
-    essais: [],
     comment:
       "Pas d'API : la session se reconnaît à la classe user-logged-in du body, le nom se lit sur la page user et les outils sur la page du catalogue (une vue, une rubrique par titre). Porté du code de Tafac.",
-    limites: ["Jamais essayé avec un compte réel.", "Ni identifiant ni e-mail dans le profil."],
+    limites: ["Ni identifiant ni e-mail dans le profil."],
     config: '[portal]\nkind = "drupal"\nbase-url = "https://etudiants.exemple.fr/"\nname-field = "field-nomprenom"\n\n[portal.catalogue]\npath = "tous-outils"\nview = "outils"\nitem-path = "/outil/"',
     fichiers: ["crates/tonapi-providers/src/drupal.rs", "docs/recherche/rennes-2.md"],
   },
@@ -193,21 +165,28 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "iSorbonne (portail JSF de la Sorbonne Nouvelle)",
     services: ["apps", "profile"],
     ligne: ["CAS", "secure/index.xhtml"],
-    essai: "faux",
-    essais: [],
     comment:
       "Une seule page : le lien de déconnexion porte le nom de l'étudiant, les tuiles sont les applications, rangées par bouton de rubrique. Porté du code de Tafac.",
-    limites: ["Jamais essayé avec un compte réel.", "Ni identifiant ni e-mail dans le profil."],
+    limites: ["Ni identifiant ni e-mail dans le profil."],
     config: '[portal]\nkind = "isorbonne"\nbase-url = "https://isorbonne.exemple.fr/ENT/"',
     fichiers: ["crates/tonapi-providers/src/isorbonne.rs", "docs/recherche/sorbonne-nouvelle.md"],
+  },
+  {
+    id: "esup-portillon",
+    logiciel: "ESUP-Portillon (page d'accueil d'ENT d'Aix-Marseille)",
+    services: ["apps", "profile"],
+    ligne: ["CAS", "login?callback", "jeton", "get-menus-applications-user"],
+    comment:
+      "Le service de la page passe par le CAS et rend un jeton en JSONP, gardé dans la session ; une requête avec ce jeton donne le nom, l'adresse et l'identifiant de l'étudiant, et ses applications rangées par menu. Un jeton refusé est remplacé une fois.",
+    limites: ["Pas d'icône : celles du portail sont des classes Font Awesome.", "Le favori est celui que le portail propose, pas le choix de l'étudiant."],
+    config: '[portal]\nkind = "esup-portillon"\nbase-url = "https://ent.exemple.fr/"\napi-url = "https://ent.exemple.fr/ent-backend/ent/"',
+    fichiers: ["crates/tonapi-providers/src/esup_portillon.rs", "docs/rapports/univ-amu.md"],
   },
   {
     id: "tempo",
     logiciel: "TEMPO (emploi du temps de Rennes 2)",
     services: ["timetable"],
     ligne: ["api/events · rooms · api/room", "CAS", "auth", "relecture"],
-    essai: "reel",
-    essais: ["Université Rennes 2, 27/11/2026"],
     comment:
       "Lit api/events pour la plage demandée : les séances de l'étudiant. La page rooms donne l'arbre des salles (/v1/timetable/tree, /v1/timetable/resources) et api/room/<salle> l'emploi du temps d'une salle demandée par /v1/timetable?resources=. Sans session (401, ou page qui renvoie au CAS), ouvre TEMPO par le CAS avec le service auth, puis relit une seule fois.",
     limites: [
@@ -222,40 +201,12 @@ window.TONAPI_FOURNISSEURS = [
     logiciel: "Données fictives",
     services: ["timetable", "timetable-groups", "grades", "absences", "exams", "homework", "mail", "apps", "profile", "documents"],
     ligne: ["tonAPI"],
-    essai: "aucun",
-    essais: ["Université de démonstration (demo / demo)"],
     comment: "Réponses fixes pour essayer l'API sans compte universitaire.",
     limites: [],
     config: 'provider = "demo"',
     fichiers: ["crates/tonapi-providers/src/demo.rs"],
   },
 ];
-
-window.TONAPI_ESSAIS = {
-  reel: { label: "Essayé avec un compte réel", court: "réel", ton: "ok" },
-  partiel: { label: "Essayé en partie", court: "partiel", ton: "warn" },
-  faux: { label: "Faux serveurs seulement", court: "non essayé", ton: "idle" },
-  aucun: { label: "Sans service distant", court: "démo", ton: "idle" },
-};
-
-// Essais réels par établissement (`université` ou `université/composante`), service par service :
-// « ok » = données réelles reçues ; « vide » = le service a répondu, mais le compte n'avait encore
-// rien (aucune note publiée…), donc le format reste à confirmer. Un essai ne vaut que pour
-// l'établissement où il a eu lieu, même si le logiciel est le même ailleurs.
-window.TONAPI_VERIFIE = {
-  "univ-montp3": {
-    date: "27 et 28/10/2026",
-    services: { profile: "ok", timetable: "ok", grades: "vide", exams: "vide", homework: "ok", mail: "ok", apps: "ok", documents: "vide" },
-  },
-  "umontpellier/iut-beziers": {
-    date: "27 et 28/10/2026",
-    services: { profile: "ok", timetable: "ok", grades: "ok", absences: "ok", homework: "ok", mail: "ok", apps: "ok", documents: "vide" },
-  },
-  "univ-rennes/iut-lannion": {
-    date: "15/11/2026",
-    services: { profile: "ok", timetable: "ok", grades: "ok", absences: "vide", homework: "ok", apps: "ok" },
-  },
-};
 
 window.TONAPI_SERVICES = [
   { key: "profile", label: "Profil" },

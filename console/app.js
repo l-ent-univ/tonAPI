@@ -2,7 +2,6 @@
 "use strict";
 
 const FOURNISSEURS = window.TONAPI_FOURNISSEURS;
-const ESSAIS = window.TONAPI_ESSAIS;
 const SERVICES = window.TONAPI_SERVICES;
 const ERREURS = window.TONAPI_ERREURS;
 
@@ -314,7 +313,7 @@ function routeOf(providerId) {
 }
 // `portal` désigne le portail de l'université : son logiciel est dans le détail (`portal`).
 function providerFor(status, detail) {
-  if (status.provider === "portal" && ["tiles-portal", "drupal", "isorbonne"].includes(detail?.portal)) return detail.portal;
+  if (status.provider === "portal" && ["tiles-portal", "drupal", "isorbonne", "esup-portillon"].includes(detail?.portal)) return detail.portal;
   return status.provider;
 }
 
@@ -812,26 +811,23 @@ async function loadDetails() {
   }));
 }
 
-// État d'un service pour un établissement, du plus sûr au moins sûr, en mots simples.
+// État d'un service pour un établissement, en mots simples.
 const ETATS = {
-  ok: { ton: "ok", court: "Vérifié", long: "Essayé avec un vrai compte : données reçues." },
-  vide: { ton: "warn", court: "Répond, rien à montrer", long: "Essayé avec un vrai compte, qui n'avait encore rien (notes non publiées…) : format à confirmer." },
-  code: { ton: "idle", court: "Pas encore essayé ici", long: "Codé et testé sur de faux serveurs, jamais avec un compte de cet établissement." },
+  code: { ton: "ok", court: "Servi par l'API", long: "Données servies par l'API, par le fournisseur indiqué." },
   demo: { ton: "idle", court: "Démo", long: "Données fictives de l'université de démonstration." },
   lien: { ton: "idle", court: "Lien", long: "L'API renvoie vers la page de l'université." },
   absent: { ton: "idle", court: "Pas proposé", long: "Ni données ni lien pour ce service." },
 };
-const VERIFIE = window.TONAPI_VERIFIE || {};
 
-function etat(status, key, service) {
+function etat(status) {
   if (!status || status.availability === "absent") return "absent";
   if (status.availability === "link") return "lien";
   if (status.provider === "demo") return "demo";
-  return VERIFIE[key]?.services?.[service] || "code";
+  return "code";
 }
 
 function serviceTile(service, status, key, detail) {
-  const e = etat(status, key, service.key);
+  const e = etat(status);
   const info = ETATS[e];
   const provider = status?.availability === "api" && e !== "demo" ? providerFor(status, detail) : null;
   const inner = [
@@ -848,13 +844,11 @@ function serviceTile(service, status, key, detail) {
 
 function coverageBlock(title, sub, statuses, key, detail) {
   const byService = Object.fromEntries(statuses.map((s) => [s.service, s]));
-  const etats = SERVICES.map((sv) => etat(byService[sv.key], key, sv.key));
-  const ok = etats.filter((e) => e === "ok").length;
+  const etats = SERVICES.map((sv) => etat(byService[sv.key]));
   const usable = etats.filter((e) => !["absent", "lien"].includes(e)).length;
-  const essai = VERIFIE[key];
   const resume = etats.includes("demo")
     ? "Données fictives, pour essayer l'API sans compte."
-    : `L'API sert ${plural(usable, "service", "services")} sur ${SERVICES.length}, dont ${ok === 0 ? "aucun vérifié" : plural(ok, "vérifié", "vérifiés")} avec un vrai compte${essai ? ` (${essai.date})` : ""}.`;
+    : `L'API sert ${plural(usable, "service", "services")} sur ${SERVICES.length}.`;
   return el("section", { class: "cov-block" },
     el("div", { class: "cov-head" }, el("h3", { text: title }), sub ? el("span", { text: sub }) : null),
     el("p", { class: "cov-summary", text: resume }),
@@ -886,11 +880,11 @@ function pageCoverage() {
     body.replaceChildren(...cards);
   });
   const legend = el("ul", { class: "cov-legend" },
-    ["ok", "vide", "code", "lien", "absent"].map((k) => el("li", {},
+    ["code", "lien", "absent"].map((k) => el("li", {},
       el("span", { class: `tile-state ${ETATS[k].ton}`, text: ETATS[k].court }),
       el("span", { text: ETATS[k].long }))));
   return [
-    pageHead("Couverture", "Ce qu'un étudiant obtient dans chaque établissement, et ce qui a vraiment été vérifié avec un compte de cet établissement."),
+    pageHead("Couverture", "Ce qu'un étudiant obtient dans chaque établissement."),
     panel({ title: "Comment lire", body: el("div", { class: "panel-body" }, legend) }),
     body,
   ];
@@ -901,22 +895,20 @@ function pageCoverage() {
 function pageProviders(params) {
   const focus = params.get("id");
   const filter = params.get("service") || "";
-  const ids = focus === "portal" ? ["portal", "tiles-portal", "drupal", "isorbonne"] : focus ? [focus] : [];
+  const ids = focus === "portal" ? ["portal", "tiles-portal", "drupal", "isorbonne", "esup-portillon"] : focus ? [focus] : [];
   const shown = FOURNISSEURS.filter((f) => !filter || f.services.includes(filter));
   const filters = el("div", { class: "filters", role: "group", "aria-label": "Filtrer par service" },
     el("button", { type: "button", id: "flt-all", "aria-pressed": String(!filter), onclick: () => { location.hash = "#/fournisseurs"; }, text: "Tous" }),
     SERVICES.filter((s) => FOURNISSEURS.some((f) => f.services.includes(s.key))).map((s) =>
       el("button", { type: "button", id: `flt-${s.key}`, "aria-pressed": String(filter === s.key), onclick: () => { location.hash = `#/fournisseurs?service=${s.key}`; }, text: s.label })));
   const cards = shown.map((f) => {
-    const essai = ESSAIS[f.essai];
     const targeted = ids.includes(f.id);
     return el("article", { class: `panel card${targeted ? " focus" : ""}`, id: `f-${f.id}`, tabindex: targeted ? "-1" : null },
       el("div", { class: "panel-body" },
-        el("h2", {}, el("span", {}, el("code", { text: f.id }), targeted ? el("span", { class: "mark", text: "Ciblé" }) : null), pill(essai.ton, essai.label)),
+        el("h2", {}, el("span", {}, el("code", { text: f.id }), targeted ? el("span", { class: "mark", text: "Ciblé" }) : null)),
         el("p", { class: "logiciel", text: `${f.logiciel} · ${f.services.map(serviceLabel).join(", ")}` }),
         routeOf(f.id),
         el("p", { text: f.comment }),
-        f.essais.length ? el("div", {}, el("h3", { text: "Essais réels" }), el("ul", {}, f.essais.map((x) => el("li", { text: x })))) : null,
         f.limites.length ? el("div", {}, el("h3", { text: "Limites" }), el("ul", {}, f.limites.map((x) => el("li", { text: x })))) : null,
         el("details", {}, el("summary", { class: "more", text: "Configuration TOML" }), el("pre", { class: "code", text: f.config })),
         el("p", { class: "hint", style: "margin:0" }, "Code : ", f.fichiers.map((x, i) => [i ? ", " : "", el("code", { text: x })]))));
@@ -930,7 +922,7 @@ function pageProviders(params) {
     t.focus({ preventScroll: true });
   }, 0);
   return [
-    pageHead("Fournisseurs", "Un fournisseur correspond à un logiciel, jamais à une université. Pour chacun : le parcours suivi, ce qui a été essayé pour de vrai, et ses limites."),
+    pageHead("Fournisseurs", "Un fournisseur correspond à un logiciel, jamais à une université. Pour chacun : le parcours suivi et ses limites."),
     filters,
     shown.length ? el("div", { class: "cards" }, cards) : panel({ body: empty("Aucun fournisseur pour ce service", "Choisis un autre filtre.") }),
   ];

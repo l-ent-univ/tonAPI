@@ -1,6 +1,5 @@
 //! Pages d'un portail Drupal, sans réseau : session ouverte ou non, nom de l'étudiant, catalogue
-//! des outils. Repris des analyses de Tafac (`server/portalSession.js`), dont les tests portent
-//! des pages réelles anonymisées ; aucune page réelle n'a été lue par tonAPI.
+//! des outils. Repris des analyses de Tafac (`server/portalSession.js`).
 
 use tonapi_config::DrupalCatalogue;
 use tonapi_core::{App, Problem, Profile};

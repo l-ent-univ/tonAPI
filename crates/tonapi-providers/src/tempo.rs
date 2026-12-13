@@ -81,7 +81,7 @@ impl Ask<'_> {
             Ask::Room(room, from, to) => {
                 let mut url = base.join(&format!("api/room/{room}")).map_err(illegible)?;
                 // `c` est le code du campus que la page des salles porte dans un champ caché,
-                // vide pour le compte essayé. Sans ce paramètre, TEMPO répond 404.
+                // qui peut être vide. Sans ce paramètre, TEMPO répond 404.
                 url.query_pairs_mut()
                     .append_pair("start", &day(from))
                     .append_pair("end", &day(to))

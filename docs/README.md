@@ -12,7 +12,7 @@ tu veux faire.
 | Contribuer au code, écrire un fournisseur | [guide/developpement.md](guide/developpement.md), [../crates/tonapi-providers/README.md](../crates/tonapi-providers/README.md) |
 | Comprendre l'organisation du code | [reference/architecture.md](reference/architecture.md) |
 | Savoir quels logiciels sont pris en charge | [reference/fournisseurs.md](reference/fournisseurs.md) |
-| Savoir ce qui a été essayé, où et quand | [reference/couverture.md](reference/couverture.md) |
+| Savoir ce que chaque établissement a de configuré | [reference/couverture.md](reference/couverture.md) |
 | Évaluer la sécurité, signaler une faille | [reference/securite.md](reference/securite.md) |
 | Déployer avec Docker Compose | [exploitation/docker.md](exploitation/docker.md) |
 | Régler et surveiller le serveur | [exploitation/serveur.md](exploitation/serveur.md) |
@@ -27,13 +27,13 @@ tu veux faire.
 | Dossier | Contenu | Tenu à jour avec le code |
 |---|---|---|
 | [guide/](guide/) | modes d'emploi : API, configuration TOML, ajout d'un établissement, développement | oui |
-| [reference/](reference/) | description du système : architecture, fournisseurs, essais réels, sécurité | oui |
+| [reference/](reference/) | description du système : architecture, fournisseurs, configuration par établissement, sécurité | oui |
 | [exploitation/](exploitation/) | déploiement Docker, variables et métriques du serveur, travail restant avant la production | oui |
 | [agents/](agents/) | contexte et périmètre pour les agents, et les prompts à leur donner (`agents/prompts/`) | oui |
 | [rapports/](rapports/) | un rapport par établissement ajouté, d'après le modèle `_modele.md`, contrôlé par `tonapi report check` | à chaque ajout |
 | [recherche/](recherche/) | notes datées sur les ENT de Montpellier et de Rennes, écrites avant les fournisseurs | non |
 
-Une page ne répète pas une autre : elle y renvoie. La matrice des essais réels est dans
+Une page ne répète pas une autre : elle y renvoie. La matrice des établissements est dans
 `reference/couverture.md`, les limites de sécurité dans `reference/securite.md`, la liste des
 métriques dans `exploitation/serveur.md`.
 
@@ -45,4 +45,6 @@ métriques dans `exploitation/serveur.md`.
 - Aucune valeur de compte : ni mot de passe, cookie, jeton, ticket, lien personnel, ni donnée
   d'étudiant. Exemples synthétiques seulement.
 - Aucun chiffre d'adoption, de certification ou de partenariat qui ne soit documenté.
-- Une configuration valide n'est pas un essai réel ; un test contre un faux serveur non plus.
+- Pas d'état des essais dans le dépôt : ni « essayé avec un vrai compte », ni « jamais essayé »,
+  ni date d'essai. Le responsable le suit lui-même ; la documentation décrit ce que le code et la
+  configuration font.

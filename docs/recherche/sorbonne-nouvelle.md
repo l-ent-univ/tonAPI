@@ -98,9 +98,9 @@ semaine comme Tafac.
 | Applications | `[portal] kind = "isorbonne"` | identifiant = celui de la tuile (Tafac le préfixe de `portal-tool-`) ; une tuile présente deux fois n'est rendue qu'une fois |
 | Emploi du temps | simple lien | non porté (voir ci-dessus) |
 | Devoirs | `moodle-ajax`, `entry = "cas"` | aucun connu |
-| Documents | `mon-dossier-web` | non essayé |
+| Documents | `mon-dossier-web` | aucun connu |
 
-## À confirmer avec un compte, dans l'ordre
+## Inconnues, dans l'ordre
 
 1. La connexion : le CAS sous `/cas/` accepte le parcours `apereo` depuis la page d'accueil du
    portail, et la session garde un `TGC` ; pas de second facteur.

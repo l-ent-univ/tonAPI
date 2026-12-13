@@ -18,7 +18,7 @@
 //!
 //! [vu] Aix-Marseille Université, version 2.5.14 de la page, 13/12/2026 : les deux requêtes, les
 //! statuts 403 et 500, les champs lus ici. Format des dates d'ouverture d'une application
-//! (`dateDebut`, `dateFin`) [inconnu] : toujours vides sur le compte essayé, non lues.
+//! (`dateDebut`, `dateFin`) [inconnu] : non lues.
 
 use reqwest::header::{self, HeaderMap, HeaderValue};
 use reqwest::{Method, StatusCode};

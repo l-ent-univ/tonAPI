@@ -37,7 +37,7 @@ Claude va :
 4. ouvrir tes services un par un et regarder quels logiciels ton établissement utilise ;
 5. préparer la configuration (`universities/…`) quand les informations suffisent et un rapport court (`docs/rapports/…`), puis valider le format et relire les fichiers pour retirer les données personnelles.
 
-À la fin, il distingue les services observés, les fournisseurs réellement implémentés et les essais effectués. Une configuration valide ne suffit pas à rendre un service fonctionnel. Tu peux ensuite lui demander de préparer l'envoi.
+À la fin, il distingue les services observés et les fournisseurs réellement implémentés. Une configuration valide ne suffit pas à rendre un service fonctionnel. Tu peux ensuite lui demander de préparer l'envoi.
 
 ## Étape 5 : Envoyer ton ajout
 

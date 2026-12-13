@@ -55,10 +55,10 @@ fn default_timezone() -> String {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum Status {
-    /// Testée avec un vrai compte.
+    /// Prise en charge.
     #[default]
     Active,
-    /// Configurée d'après la documentation, pas encore testée de bout en bout.
+    /// Prise en charge en cours de mise au point.
     Beta,
     /// Annoncée, non utilisable.
     Planned,
@@ -175,7 +175,7 @@ pub enum PortalConfig {
     /// Portail Drupal derrière le CAS de l'université (module `cas` de Drupal) : sa racine renvoie
     /// au CAS tant que l'étudiant n'y a pas de session. Ni layout ni API : le nom vient de la
     /// page `user`, les applications d'une page de catalogue. Lu dans le code de Tafac
-    /// (Rennes 2), jamais essayé par tonAPI avec un compte.
+    /// (Rennes 2).
     Drupal {
         /// Racine du portail (ex. `https://etudiants.exemple.fr/`).
         #[serde(rename = "base-url")]
@@ -194,7 +194,7 @@ pub enum PortalConfig {
     },
     /// iSorbonne, portail JSF de la Sorbonne Nouvelle : une seule page (`secure/index.xhtml`)
     /// porte le nom de l'étudiant et les tuiles des applications, et renvoie au CAS sans
-    /// session. Lu dans le code de Tafac, jamais essayé par tonAPI avec un compte.
+    /// session. Lu dans le code de Tafac.
     Isorbonne {
         /// Racine de l'application (ex. `https://isorbonne.exemple.fr/ENT/`).
         #[serde(rename = "base-url")]

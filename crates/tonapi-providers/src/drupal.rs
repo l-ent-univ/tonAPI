@@ -19,7 +19,7 @@
 //! la racine du portail, ses anciens cookies retirés.
 //!
 //! Source : le code de Tafac pour Rennes 2 (`server/portalSession.js`, `server/entAuthApp.js`),
-//! `docs/recherche/rennes-2.md`. Jamais essayé avec un compte réel par tonAPI.
+//! `docs/recherche/rennes-2.md`.
 
 use reqwest::StatusCode;
 use tonapi_config::{DrupalCatalogue, PortalConfig};

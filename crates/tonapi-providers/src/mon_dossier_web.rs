@@ -19,9 +19,8 @@
 //! Vaadin et son `syncId`) : au client de ne pas demander deux lectures à la fois.
 //!
 //! [code] Porté du serveur de tafac (`server/schoolCertificate.js`, Université de Rennes) ; formats
-//! dans `docs/recherche/rennes/ent.md` §7. [vu] Aix-Marseille (Vaadin 7.7.11), 13/12/2026 : un
-//! certificat listé et téléchargé, avec le même libellé « Inscriptions » et le même thème
-//! `valo-ul` ; jamais essayé à Rennes par tonAPI. Qu'un autre déploiement les change [inconnu].
+//! dans `docs/recherche/rennes/ent.md` §7. Aix-Marseille (Vaadin 7.7.11) a le même libellé
+//! « Inscriptions » et le même thème `valo-ul` ; qu'un autre déploiement les change [inconnu].
 
 use reqwest::header::{self, HeaderMap, HeaderValue};
 use reqwest::{Method, StatusCode};

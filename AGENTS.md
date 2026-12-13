@@ -91,6 +91,9 @@ agents et `docs/rapports/` les rapports structurés.
   `cargo run -q -p tonapi-cli -- schema`, puis vérifie et inclus `schema/` dans le changement.
 - Les tests réseau utilisent de faux serveurs axum sur `127.0.0.1:0`. Aucun test automatique ne
   doit envoyer un identifiant, même fictif, à une université réelle.
+- N'écris pas dans le dépôt (documentation, commentaires, configuration, console) si un service
+  a été essayé ou non avec un compte réel, ni quand : le responsable le suit lui-même. Décris ce
+  que le code et la configuration font, et les formats observés.
 - Les fournisseurs utilisent la couche réseau commune et des analyses pures testables. Préserve
   les codes d'erreur stables, les dates avec fuseau et les modèles publics.
 

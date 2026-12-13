@@ -10,8 +10,7 @@ status = "beta"
 website = "https://www.univ-amu.fr/"
 
 # [vu] formulaire Apereo CAS (`execution`, `username`, `password`), sans passerelle /pre-otp/.
-# Aucun second facteur demandé au compte essayé ; l'université en propose un (`mfa.univ-amu.fr`),
-# logiciel [inconnu].
+# L'université propose un second facteur à qui l'active (`mfa.univ-amu.fr`), logiciel [inconnu].
 [sso]
 kind = "cas"
 base-url = "https://ident.univ-amu.fr/cas/"
@@ -24,8 +23,8 @@ base-url = "https://ent.univ-amu.fr/"
 api-url = "https://ent.univ-amu.fr/ent-amu-backend/ent/"
 
 # [vu] ADE 6.16 MyPlanning (GWT) derrière le CAS, mêmes appels qu'ADE 6.15. Projet 8 :
-# « Planning Université 2026_2027 » (le projet 1 n'existe pas), à changer chaque année.
-# Aucun emploi du temps lu : le compte essayé (enseignement à distance) n'a aucune ressource.
+# « Planning Université 2026_2027 » (le projet 1 n'existe pas), à changer chaque année. Un
+# étudiant en enseignement à distance peut n'y avoir aucune ressource.
 [services.timetable]
 provider = "ade-myplanning"
 base-url = "https://agenda-web-consult.univ-amu.fr/"
@@ -41,8 +40,7 @@ url = "https://ent.univ-amu.fr/mdw/#!notesView"
 provider = "link"
 url = "https://ent.univ-amu.fr/mdw/#!calendrierView"
 
-# [vu] Moodle « AMeTICE » : entrée `login/index.php?authCAS=CAS`, retour sur /my/ avec `sesskey`,
-# 24 échéances lues par tonAPI.
+# [vu] Moodle « AMeTICE » : entrée `login/index.php?authCAS=CAS`, retour sur /my/ avec `sesskey`.
 [services.homework]
 provider = "moodle-ajax"
 base-url = "https://ametice.univ-amu.fr/"
@@ -59,7 +57,7 @@ provider = "portal"
 [services.profile]
 provider = "portal"
 
-# [vu] MonDossierWeb (Vaadin 7.7.11) : certificat de scolarité listé et téléchargé par tonAPI.
+# [vu] MonDossierWeb (Vaadin 7.7.11) : certificats de scolarité.
 [services.documents]
 provider = "mon-dossier-web"
 base-url = "https://ent.univ-amu.fr/mdw/"

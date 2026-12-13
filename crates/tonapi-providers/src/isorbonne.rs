@@ -12,7 +12,7 @@
 //! du portail retirés.
 //!
 //! Source : le code de Tafac (`server/portalSession.js`, `server/entAuthApp.js`),
-//! `docs/recherche/sorbonne-nouvelle.md`. Jamais essayé avec un compte réel par tonAPI.
+//! `docs/recherche/sorbonne-nouvelle.md`.
 
 use reqwest::StatusCode;
 use tonapi_config::PortalConfig;

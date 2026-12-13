@@ -1,7 +1,6 @@
 #:schema ../../schema/university.schema.json
-# Université Sorbonne Nouvelle (ex-Paris 3). Tout vient du code de Tafac, qui ne la propose
-# encore qu'en développement ; tonAPI n'y a jamais été essayé. Sources et provenance de chaque
-# valeur : docs/recherche/sorbonne-nouvelle.md.
+# Université Sorbonne Nouvelle (ex-Paris 3). Tout vient du code de Tafac. Sources et provenance
+# de chaque valeur : docs/recherche/sorbonne-nouvelle.md.
 
 id = "univ-sorbonne-nouvelle"
 name = "Université Sorbonne Nouvelle"

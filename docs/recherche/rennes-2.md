@@ -1,9 +1,7 @@
 # Université Rennes 2
 
-Écrit le 26/11/2026 d'après le dépôt de Tafac (commit `306b54f`), sans compte, pour porter
-Rennes 2 vers tonAPI. Complété le 27/11/2026 par un essai avec un compte étudiant : la connexion,
-le profil, les applications, les devoirs et TEMPO ont répondu à tonAPI
-([essai](#essai-du-27112026)).
+Écrit le 26/11/2026 d'après le dépôt de Tafac (commit `306b54f`), pour porter Rennes 2 vers
+tonAPI, complété le 27/11/2026 et le 13/12/2026.
 
 À ne pas confondre avec l'Université de Rennes ([rennes/](rennes/README.md), `univ-rennes`).
 
@@ -37,8 +35,8 @@ de recherche) ; `[vu]` observé sur le service, à la date dite ; `[déduit]` in
 - Le CAS lie son ticket au `User-Agent` de la connexion et l'efface quand un autre le présente
   [code] `back/crates/tafac-gateway/src/node.rs` (commentaire qui cite Rennes et Rennes 2). Un
   client qui garde la session passe donc le même `User-Agent` partout (`NetSettings::user_agent`).
-- [vu] 27/11/2026 : aucun second facteur demandé au compte essayé ; le `TGC` est posé, avec un
-  `XSRF-TOKEN`.
+- [vu] 27/11/2026 : le `TGC` est posé, avec un `XSRF-TOKEN` ; le formulaire du CAS a aussi un
+  champ `deviceFingerprint`, que tonAPI n'envoie pas.
 - Second facteur : Tafac n'en configure pas (`auth.mfa` absent), et traite alors une page de code
   comme une connexion refusée [code] `entAuthApp.js` (`MFA_PROVIDER`). Les notes de Tafac disent
   pourtant qu'un second facteur a été demandé au titulaire du compte le 27/10/2026, sans en
@@ -84,7 +82,7 @@ propre à Rennes 2, qui lit ADE : ses pages portent des `ade-name` et `ade-path`
 - Réponse : tableau JSON non trié de `{ id, start, end, str_start, str_end, title, description,
   location, people[], color, url, url_label, info }`, toujours ces treize champs [vu]. `id` est un
   entier, unique dans la réponse. `start` et `end` : `AAAA-MM-JJ HH:mm` à l'heure de Paris (une
-  date seule pour une journée entière [code], jamais vue). `color` : six chiffres hexadécimaux
+  date seule pour une journée entière [code]). `color` : six chiffres hexadécimaux
   sans `#`.
 - `description` nomme le ou les groupes, séparés par `, ` dans un seul texte ; `location` porte
   une salle par ligne (`\n`), chacune suivie de son campus ; `people` liste les enseignants
@@ -96,7 +94,7 @@ propre à Rennes 2, qui lit ADE : ses pages portent des `ade-name` et `ade-path`
   front n'appelle que la plage affichée, entre `minDate` et `maxDate` que la page donne (du 21/07
   au 31/08 de l'année suivante).
 - Le front sait ajouter `userid=<…>` à la requête, pour un compte qui en regarde un autre :
-  jamais essayé, hors du périmètre d'un compte étudiant.
+  hors du périmètre d'un compte étudiant.
 
 ### Les salles
 
@@ -194,31 +192,15 @@ choisie : il n'ouvre que les dossiers qui mènent aux ressources de l'étudiant.
 | Emploi du temps | `tempo` | la plage demandée est celle de la requête (Tafac lit toute l'année universitaire) ; en plus de Tafac : l'arbre des salles et l'emploi du temps d'une salle |
 | Devoirs | `moodle-ajax`, `entry = "cas"` | aucun connu |
 | Mail | `zimbra-rest` | s'arrête à la fédération SAML : `not_implemented` |
-| Documents | `mon-dossier-web` | non essayé |
+| Documents | `mon-dossier-web` | aucun connu |
 
-## Essai du 27/11/2026
+## Inconnues
 
-[vu] Un compte étudiant de Rennes 2, par le serveur de tonAPI lancé sur un poste
-(`TONAPI_ENV=dev`), sans second facteur demandé :
-
-| Route | Réponse |
-|---|---|
-| `POST /v1/auth/login` | connexion en 1 s par le parcours `apereo` ; le formulaire du CAS a aussi un champ `deviceFingerprint`, que tonAPI n'envoie pas |
-| `/v1/me` | `drupal` : nom affiché, prénom et nom ; ni adresse ni numéro d'étudiant |
-| `/v1/apps` | `drupal` : 47 outils en 7 rubriques, comme dans les notes de Tafac |
-| `/v1/timetable` | `tempo` : les 7 séances de la semaine, les mêmes que sur TEMPO ; 108 séances sur 92 jours en 0,2 s |
-| `/v1/timetable/tree`, `/v1/timetable/resources` | `tempo` : 118 dossiers et 524 salles ; recherche par nom |
-| `/v1/timetable?resources=<salle>` | les 20 séances de la semaine d'un amphithéâtre ; deux salles : 38 ; une salle inconnue : aucune |
-| `/v1/timetable/groups` | `not_implemented` |
-| `/v1/homework` | `moodle-ajax` par l'entrée CAS : 7 échéances |
-| `/v1/mail/inbox` | `not_implemented` (fédération SAML) |
-
-## Reste à confirmer
 
 1. La session perdue : avec le `TGC`, une page du portail repasse par le CAS et revient connectée.
 2. `still_signed_in` et `logout` : `/login` sans service ne montre le formulaire qu'une fois la
    session finie ; `/logout` la ferme.
-3. Un second facteur, s'il est demandé à d'autres comptes : sa forme.
+3. Un second facteur, s'il existe : sa forme.
 4. Le certificat de scolarité (`mon-dossier-web`).
 5. TEMPO pour un compte d'un autre campus : la valeur de `campus_code`, et ce que `c` change.
 6. ADE : après le CAS, `direct/myplanning.jsp` sur `ade-rennes` puis `ade-mazier` ; ce que répond

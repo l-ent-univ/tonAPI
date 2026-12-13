@@ -4,8 +4,8 @@
 //! [vu] Paul-Valéry, 27/10/2026 : réponse JSON `{numero, nom, prenom, etapes: [{libelle, codEtape,
 //! nbIP, semestres, listeDAs}], epreuves, …}`. [code] client Angular de l'application : chaque
 //! semestre est `{intitule, classifiedElementPedagogiques: [{codElement, libElement,
-//! niveauElement, noteEpreuve1, noteEpreuve2, note, resultat}]}`. Aucun relevé réel n'a encore été
-//! observé : types des notes [inconnu], d'où une lecture tolérante (texte ou nombre).
+//! niveauElement, noteEpreuve1, noteEpreuve2, note, resultat}]}`. Types des notes [inconnu],
+//! d'où une lecture tolérante (texte ou nombre).
 //!
 //! [code] même client : `api/etudiants/calendrier` donne `epreuves` (période → épreuves
 //! `{libPeriode, dateEpreuve, heureDebutEpreuve, dureeEpreuve, codEpreuve, libEpreuve,

@@ -29,7 +29,7 @@ provider = "ade-myplanning"
 base-url = "https://mon-planning.univ-montp3.fr/"
 
 # [vu] application de scolarité (Angular) derrière le CAS, `api/etudiants/notes`. Format des
-# semestres lu dans le client public [code] ; aucun relevé réel observé (compte sans note).
+# semestres lu dans le client public [code].
 [services.grades]
 provider = "etudiants-api"
 base-url = "https://scolarite.univ-montp3.fr/"

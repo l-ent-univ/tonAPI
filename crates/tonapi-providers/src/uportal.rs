@@ -12,7 +12,7 @@
 //! donnent `session_expired` ; le fournisseur rouvre alors le portail par le CAS (TGC de la
 //! session) et réessaie **une seule fois**.
 //!
-//! Sources : `docs/recherche/montpellier/ent.md` (uPortal 4.3.1, confirmé avec un compte réel),
+//! Sources : `docs/recherche/montpellier/ent.md` (uPortal 4.3.1),
 //! `docs/recherche/rennes/apis/uportal5.md` (uPortal 5 : réponse invitée, puis session connectée
 //! observée le 26/11/2026, §10).
 

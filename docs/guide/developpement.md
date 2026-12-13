@@ -62,8 +62,7 @@ Règles :
 - aucun test n'envoie un identifiant, même fictif, à une université réelle ;
 - les faux serveurs parlent HTTP : le test passe `NetSettings { https_only: false }`.
 
-Un test réussi contre un faux serveur ne prouve pas le comportement d'un déploiement réel ; les
-essais réels sont tenus à part ([couverture.md](../reference/couverture.md)).
+Un test réussi contre un faux serveur ne prouve pas le comportement d'un déploiement réel.
 
 ## Ajouter un fournisseur
 
@@ -96,7 +95,7 @@ python3 -m http.server 5173 --bind 127.0.0.1 -d console
 
 Puis ouvrir <http://127.0.0.1:5173>. La console n'envoie identifiants et jetons qu'à une API en
 HTTPS ou sur `127.0.0.1`/`localhost`. Les comptes mémorisés gardent leur jeton chiffré dans le
-`localStorage` du navigateur, jamais le mot de passe. `console/donnees.js` (fournisseurs, essais,
+`localStorage` du navigateur, jamais le mot de passe. `console/donnees.js` (fournisseurs,
 erreurs) est tenu à la main : le mettre à jour avec [fournisseurs.md](../reference/fournisseurs.md) et
 [couverture.md](../reference/couverture.md).
 

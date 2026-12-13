@@ -74,7 +74,7 @@ remplacer certains services de son université. Mets les URL et particularités 
 la configuration ; réserve le Rust aux comportements du logiciel.
 
 Une configuration valide signifie que le format est accepté. Elle ne prouve ni que le fournisseur
-est implémenté, ni que la connexion fonctionne, ni que le service a été testé avec un vrai compte.
+est implémenté, ni que la connexion fonctionne.
 Vérifie le dispatch de `crates/tonapi-providers/src/lib.rs` avant de promettre un service.
 
 ## Connexion et session : distinguer l'application et l'agent
@@ -130,7 +130,7 @@ pour une documentation technique détaillée. Dans les deux cas :
 1. Cherche d'abord si l'université ou la composante existe.
 2. Réutilise un fournisseur implémenté ou indique précisément celui qui manque.
 3. Écris la configuration et un rapport sans valeurs de compte.
-4. Valide les fichiers ; distingue ce contrôle d'un essai réel de service.
+4. Valide les fichiers.
 
 Ne crée pas de commande `smoke` ou de procédure mdBook en te fondant uniquement sur l'ancien
 plan : vérifie d'abord leur présence dans le dépôt et dans l'aide de la CLI.

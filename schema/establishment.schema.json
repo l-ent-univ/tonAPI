@@ -1158,12 +1158,12 @@
       "oneOf": [
         {
           "const": "active",
-          "description": "Testée avec un vrai compte.",
+          "description": "Prise en charge.",
           "type": "string"
         },
         {
           "const": "beta",
-          "description": "Configurée d'après la documentation, pas encore testée de bout en bout.",
+          "description": "Prise en charge en cours de mise au point.",
           "type": "string"
         },
         {

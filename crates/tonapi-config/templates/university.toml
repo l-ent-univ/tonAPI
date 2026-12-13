@@ -7,7 +7,7 @@
 id = "{id}"
 name = "<à remplir>"
 # short-name = "UX"
-status = "beta"            # active une fois testée avec un vrai compte
+status = "beta"            # `active`, `beta` ou `planned`
 
 # [links]
 # website = "https://www.exemple.fr/"

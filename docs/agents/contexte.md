@@ -21,41 +21,34 @@ propriétaire.
 | Domaine | Présent | Limite à garder en tête |
 |---|---|---|
 | Configuration | types TOML, héritage université → composante, validation, schémas, modèles | une configuration valide ne prouve pas un accès réel ([../guide/configuration.md](../guide/configuration.md)) |
-| Établissements | `demo`, `umontpellier` (4 composantes), `univ-amu`, `univ-montp3`, `univ-rennes` (2 composantes), `univ-rennes-2`, `univ-sorbonne-nouvelle` | réels marqués `beta` ou `planned` ([../reference/couverture.md](../reference/couverture.md)) ; Rennes 2 et la Sorbonne Nouvelle sont `planned`, écrites d'après le code de Tafac ; Rennes 2 a été essayée le 27/11/2026, la Sorbonne Nouvelle jamais |
+| Établissements | `demo`, `umontpellier` (4 composantes), `univ-amu`, `univ-montp3`, `univ-rennes` (2 composantes), `univ-rennes-2`, `univ-sorbonne-nouvelle` | réels marqués `beta` ou `planned` ([../reference/couverture.md](../reference/couverture.md)) ; Rennes 2 et la Sorbonne Nouvelle sont `planned`, écrites d'après le code de Tafac |
 | API | routes `/v1`, appel groupé, OpenAPI ([../guide/api.md](../guide/api.md)) | une route peut répondre `not_implemented` |
-| Session et SSO | jeton chiffré, CAS (`apereo`, `esup-otp-gateway`, `phpcas`), second facteur esup-otp (passerelle de Montpellier ; étape du webflow d'Apereo CAS à Rennes, code envoyé par SMS ou par mail), comptes de service | à Rennes, seul le code envoyé par mail a été essayé en réel (26/11/2026) ; notification, application et SMS non essayés |
+| Session et SSO | jeton chiffré, CAS (`apereo`, `esup-otp-gateway`, `phpcas`), second facteur esup-otp (passerelle de Montpellier ; étape du webflow d'Apereo CAS à Rennes, code envoyé par SMS ou par mail), comptes de service | à Rennes, le code s'envoie par SMS ou par mail ; notification et application d'authentification en plus selon le compte |
 | Exploitation | clés obligatoires hors dev, répartiteurs de confiance, `/readyz` et arrêt en trois temps, journal JSON par requête, `/metrics` interne, Dockerfile et `compose.yaml` ([../exploitation/serveur.md](../exploitation/serveur.md), [../exploitation/docker.md](../exploitation/docker.md)) | image jamais construite hors CI ; limites non partagées entre instances ; accords des DSI et RGPD ([../exploitation/production.md](../exploitation/production.md)) |
 
-Fournisseurs branchés dans `crates/tonapi-providers/src/lib.rs` et testés contre de faux serveurs :
+Fournisseurs branchés dans `crates/tonapi-providers/src/lib.rs` :
 `ade-ical-link`, `ade-myplanning`, `ade-portal-rest`, `tempo`, `scodoc-gateway`, `etudiants-api`,
 `moodle-ajax`, `moodle-webservice`, `zimbra-rest`, `bluemind`, `ardemat`, `mon-dossier-web`,
 `portal` (uPortal 4 et 5) et, pour les autres portails, `tiles-portal`, `drupal`, `isorbonne` et
-`esup-portillon` (Aix-Marseille, [vu] 13/12/2026), plus `demo`. `tempo` et `drupal`, portés du code de Tafac, ont répondu à Rennes 2 le 27/11/2026
-[vu] ; `isorbonne` (Sorbonne Nouvelle) n'a jamais répondu qu'à de faux serveurs. Catalogue et limites :
+`esup-portillon` (Aix-Marseille), plus `demo`. `tempo`, `drupal` (Rennes 2) et `isorbonne`
+(Sorbonne Nouvelle) sont portés du code de Tafac. Catalogue et limites :
 [../reference/fournisseurs.md](../reference/fournisseurs.md).
 
-[vu, 27/11/2026] `ade-portal-rest` sert aussi l'arbre des ressources d'ADE (groupes, enseignants,
-salles) : `timetable_tree` et `timetable_resources` (`crates/tonapi-providers/src/lib.rs`), routes
-`/v1/timetable/tree` et `/v1/timetable/resources`. Essayé sur le portail de l'Université de
-Rennes avec un compte de l'IUT de Lannion, comme l'emploi du temps d'une salle et d'un enseignant.
-`tempo` sert par les mêmes fonctions l'arbre des salles de Rennes 2 et l'emploi du temps d'une
-salle [vu, 27/11/2026]. Les autres fournisseurs d'emploi du temps répondent `not_implemented`.
+`ade-portal-rest` sert aussi l'arbre des ressources d'ADE (groupes, enseignants, salles) :
+`timetable_tree` et `timetable_resources` (`crates/tonapi-providers/src/lib.rs`), routes
+`/v1/timetable/tree` et `/v1/timetable/resources`, et l'emploi du temps d'une salle ou d'un
+enseignant. `tempo` sert par les mêmes fonctions l'arbre des salles de Rennes 2 et l'emploi du
+temps d'une salle. Les autres fournisseurs d'emploi du temps répondent `not_implemented`.
 
 [code] `mon-dossier-web` sert les certificats de scolarité d'ESUP MonDossierWeb (liste par
 `/v1/documents`, PDF par `/v1/documents/{id}`) : le parcours Vaadin est porté du serveur de tafac,
-qui le fait à Rennes ; tonAPI l'a essayé à Aix-Marseille le 13/12/2026 (un certificat listé et
-téléchargé [vu]), jamais à Rennes. La photo de l'étudiant que garde la passerelle ScoDoc, elle,
-n'a jamais été essayée avec un vrai compte : `student_picture` (`crates/tonapi-providers/src/lib.rs`),
-pour un client qui appelle les fournisseurs comme bibliothèque, sans route `/v1`.
+qui le fait à Rennes. La photo de l'étudiant que garde la passerelle ScoDoc se lit par
+`student_picture` (`crates/tonapi-providers/src/lib.rs`), pour un client qui appelle les
+fournisseurs comme bibliothèque, sans route `/v1`.
 
-## Essais réels
+## Mesures
 
-Deux établissements ont été essayés avec un vrai compte : l'IUT de Béziers (Université de
-Montpellier) et Paul-Valéry (`univ-montp3`). Service par service, avec la date et la preuve :
-[../reference/couverture.md](../reference/couverture.md), qui fait foi. Rapport de Paul-Valéry :
-[../rapports/univ-montp3.md](../rapports/univ-montp3.md).
-
-[vu, 28/10/2026] Appel groupé avec le compte de Béziers : passage complet de la console de 3,8 s à
+[vu, 28/10/2026] Appel groupé à Béziers : passage complet de la console de 3,8 s à
 0,86 s après la mise en parallèle et le client HTTP partagé ; Paul-Valéry à chaud : de 1,6–1,9 s à
 0,41 s. Mesures ponctuelles, pas un engagement de performance.
 
@@ -101,12 +94,7 @@ La recherche technique est dans [../recherche/](../recherche/README.md) : observ
 certaines pistes hypothétiques, pas tenues à jour avec le code. Le catalogue de la CLI
 (`tonapi providers`) décrit les variantes acceptées, pas les services réellement utilisables.
 
-Suites possibles : essais réels à Rennes et Lannion (dont le certificat de scolarité et la
-photo), adresse e-mail du compte à Rennes 2 (TEMPO la montre sur `user/settings`), ADE de
-Rennes 2 (client GWT, sans API REST : `ade-myplanning` à essayer avec un compte, puis lui
-apprendre l'arbre entier), premier essai à la Sorbonne Nouvelle (ce qu'un compte doit y
-confirmer est listé dans [../recherche/sorbonne-nouvelle.md](../recherche/sorbonne-nouvelle.md) ;
-ce qui reste à confirmer à Rennes 2, dans [../recherche/rennes-2.md](../recherche/rennes-2.md)),
-emploi du temps de la
-Sorbonne Nouvelle (ADE 6.12), signaux de composante pour uPortal, notes réelles à Paul-Valéry,
-actions de [../exploitation/production.md](../exploitation/production.md).
+Suites possibles : adresse e-mail du compte à Rennes 2 (TEMPO la montre sur `user/settings`),
+ADE de Rennes 2 (client GWT, sans API REST : apprendre l'arbre entier à `ade-myplanning`),
+emploi du temps de la Sorbonne Nouvelle (ADE 6.12), signaux de composante pour uPortal, notes et
+calendrier des épreuves de MonDossierWeb, actions de [../exploitation/production.md](../exploitation/production.md).

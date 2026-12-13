@@ -2,7 +2,7 @@
 
 Un fournisseur = un logiciel (ADE, ScoDoc, Moodle…), jamais une université. Tout ce qui varie d'un site à l'autre vient de la configuration (`tonapi-config`).
 
-Catalogue des fournisseurs, limites et essais réels : [../../docs/reference/fournisseurs.md](../../docs/reference/fournisseurs.md).
+Catalogue des fournisseurs et limites : [../../docs/reference/fournisseurs.md](../../docs/reference/fournisseurs.md).
 
 ## Forme d'un module
 

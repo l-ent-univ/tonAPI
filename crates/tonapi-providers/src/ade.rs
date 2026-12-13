@@ -2,11 +2,11 @@
 //! déploiement de l'établissement. Chaque interface est un fournisseur, choisi dans la
 //! configuration ; aucune ne se déduit d'une autre.
 //!
-//! | Fournisseur | Interface d'ADE | Reconnaissable à | Essai réel |
-//! |---|---|---|---|
-//! | `ade-ical-link` | flux iCal personnel `direct_cal.jsp?data=…` publié sur une page de l'ENT | un lien « iCal » dans une application de l'établissement | IUT de Béziers |
-//! | `ade-myplanning` | client GWT `direct/myplanning.jsp` (ADE 6.x), appels GWT-RPC puis `anonymous_cal.jsp` | une page `myplanning.jsp` et des requêtes `…ServiceProxy` | Paul-Valéry |
-//! | `ade-portal-rest` | portail web (Angular) et son API `RestApi/portal/…` | une adresse en `/portal/` et des requêtes `RestApi` | IUT de Lannion |
+//! | Fournisseur | Interface d'ADE | Reconnaissable à |
+//! |---|---|---|
+//! | `ade-ical-link` | flux iCal personnel `direct_cal.jsp?data=…` publié sur une page de l'ENT | un lien « iCal » dans une application de l'établissement |
+//! | `ade-myplanning` | client GWT `direct/myplanning.jsp` (ADE 6.x), appels GWT-RPC puis `anonymous_cal.jsp` | une page `myplanning.jsp` et des requêtes `…ServiceProxy` |
+//! | `ade-portal-rest` | portail web (Angular) et son API `RestApi/portal/…` | une adresse en `/portal/` et des requêtes `RestApi` |
 //!
 //! Seul `ade-portal-rest` rend l'arbre de toute l'université (groupes, enseignants, salles) et
 //! l'emploi du temps d'une ressource choisie ; `ade-myplanning` n'ouvre que les dossiers qui mènent

@@ -7,7 +7,7 @@ Provenance : **vu**, **code**, **déduit**, **inconnu**. Indiquer une référenc
 ## Résultat de l'ajout
 
 - Configuration produite : <chemin ou non produite, avec cause>.
-- Services utilisables avec tonAPI et preuves : <liste ou aucun essai effectué>.
+- Services servis par tonAPI : <liste ou aucun>.
 - Fournisseurs encore à implémenter : <liste ou aucun identifié>.
 - Prochaine action : <une action précise>.
 
@@ -15,7 +15,7 @@ Provenance : **vu**, **code**, **déduit**, **inconnu**. Indiquer une référenc
 
 | Service | Logiciel et hôte | Connexion | Preuve et provenance | État dans tonAPI |
 |---|---|---|---|---|
-| Emploi du temps | <logiciel, hôte> | <SSO, autre> | <méthode + chemin anonymisé, source, date> | <déclaré / implémenté / testé localement / validé sur le site / lien / absent / inconnu> |
+| Emploi du temps | <logiciel, hôte> | <SSO, autre> | <méthode + chemin anonymisé, source, date> | <déclaré / implémenté / lien / absent / inconnu> |
 | Notes | | | | |
 | Absences | | | | |
 | Devoirs | | | | |
@@ -55,7 +55,6 @@ Aucune valeur réelle de compte. Un endpoint hypothétique est marqué comme tel
 | Configuration | `tonapi validate universities` | <non exécutée / succès / échec avec cause> |
 | Détection automatique de données sensibles | `tonapi report check <rapport> <toml>` | <non exécutée / succès / échec avec cause> |
 | Relecture de confidentialité | <fichiers et liens relus> | <non effectuée / effectuée, limites> |
-| Essai réel de tonAPI | <fonction testée et date, sans données de compte> | <non effectué / résultat> |
 
 ## Inconnues et limites
 

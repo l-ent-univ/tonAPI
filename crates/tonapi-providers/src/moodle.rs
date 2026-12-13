@@ -491,8 +491,8 @@ fn login_required(sign_in: &SignIn) -> Problem {
 }
 
 /// `login/token.php` vérifie un mot de passe local : il échoue toujours pour un compte CAS ou
-/// Shibboleth. Le jeton par `admin/tool/mobile/launch.php` n'a jamais été essayé sur un vrai
-/// Moodle (docs/recherche/rennes/moodle.md §10.3).
+/// Shibboleth. Le jeton par `admin/tool/mobile/launch.php` n'est pas pris en charge
+/// (docs/recherche/rennes/moodle.md §10.3).
 fn no_token_by_sso() -> Problem {
     Problem::new(ErrorCode::NotImplemented).detail(
         "moodle-webservice : pas de jeton avec une connexion par CAS (`login/token.php` demande un \

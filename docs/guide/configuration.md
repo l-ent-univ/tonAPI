@@ -31,7 +31,7 @@ Seuls `id`, `name` et `[sso]` sont obligatoires. Un service absent n'est pas pro
 | `schema-version` | version du format | `1` (seule valeur acceptée) |
 | `id` | identifiant, égal au nom du dossier (`a-z`, `0-9`, `-`) | obligatoire |
 | `name`, `short-name` | noms affichés | `name` obligatoire |
-| `status` | `active` (testée avec un vrai compte), `beta`, `planned` | `active` |
+| `status` | `active`, `beta` (en cours de mise au point), `planned` (annoncée, non utilisable) | `active` |
 | `timezone` | fuseau IANA des données | `Europe/Paris` |
 | `[links]` | `website`, `account-help`, `password-reset`, `account-activation` | aucun |
 | `[sso]` | connexion unique | obligatoire |
@@ -39,8 +39,8 @@ Seuls `id`, `name` et `[sso]` sont obligatoires. Un service absent n'est pas pro
 | `[services]` | services proposés à tous les étudiants | aucun |
 | `[tls]` | certificats supplémentaires | aucun |
 
-`status` est déclaratif : la validation ne vérifie pas qu'un essai a eu lieu. Les essais réels
-sont dans [couverture.md](../reference/couverture.md).
+`status` est déclaratif : la validation ne vérifie rien derrière lui. Ce que chaque
+établissement a de configuré est dans [couverture.md](../reference/couverture.md).
 
 ### `[sso]`
 
@@ -77,8 +77,8 @@ allowed-hosts = ["exemple.fr", "renater.fr"]
 | `uportal4-prolongation` | uPortal 4 avec ESUP ProlongationENT | applications, profil |
 | `uportal5` | uPortal 5 | applications, profil |
 | `tiles-portal` | portail à tuiles avec client CAS intégré (logiciel non identifié, vu à Montpellier en octobre 2026) | applications, profil, signaux de composante |
-| `drupal` | portail Drupal derrière le CAS, sans API (lu dans le code de Tafac pour Rennes 2, jamais essayé) | applications, profil (nom seulement) |
-| `isorbonne` | iSorbonne, portail JSF de la Sorbonne Nouvelle (lu dans le code de Tafac, jamais essayé) | applications, profil (nom seulement) |
+| `drupal` | portail Drupal derrière le CAS, sans API (lu dans le code de Tafac pour Rennes 2) | applications, profil (nom seulement) |
+| `isorbonne` | iSorbonne, portail JSF de la Sorbonne Nouvelle (lu dans le code de Tafac) | applications, profil (nom seulement) |
 | `esup-portillon` | ESUP-Portillon, la page d'accueil d'ENT d'Aix-Marseille (projet ESUP) ; `api-url` : racine de son service, propre au déploiement | applications, profil |
 | `none` | pas de portail exploitable | rien |
 
@@ -241,7 +241,6 @@ redémarrage (`TONAPI_RELOAD`, [serveur.md](../exploitation/serveur.md)).
   peut répondre `not_implemented` (tableau `sign-in` ci-dessus, webmail Zimbra derrière SAML).
   Le dispatch réel est dans `crates/tonapi-providers/src/lib.rs` ([fournisseurs.md](../reference/fournisseurs.md)).
 - Que les hôtes répondent, que le CAS accepte ce parcours ou que les formats sont ceux attendus.
-- Qu'un essai réel a eu lieu : voir [couverture.md](../reference/couverture.md).
 
 Après un changement des types de configuration (code Rust), régénérer les schémas :
 `cargo run -q -p tonapi-cli -- schema`, puis `schema --check` ([developpement.md](developpement.md)).
